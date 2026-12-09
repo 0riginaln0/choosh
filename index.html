@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+	<meta charset="UTF-8">
+	<title>VanJS + VanX via esm.sh</title>
+	<link rel="stylesheet" href="./styles.css" />
+	<script type="importmap">
+	{
+		"imports": {
+			"vanjs-core": "./vendor/van.js",
+			"vanjs-ext": "./vendor/van-x.js"
+		}
+	}
+	</script>
+	<link rel="modulepreload" href="./vendor/van.js" />
+	<link rel="modulepreload" href="./vendor/van-x.js" />
+</head>
+
+<body>
+	<script type="module" src="./app.js"></script>
+</body>
+
+</html>
