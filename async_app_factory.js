@@ -16,15 +16,15 @@ function getErrorMessage(error) {
 // Fake API
 // -----------------------------------------------------------------------------
 
-const fakeApi = (data, shouldFail = false) =>
+const fakeApi = (data, { delay = 800, failRate = 0 } = {}) =>
 	new Promise((resolve, reject) =>
 		setTimeout(
 			() => (
-				shouldFail
+				Math.random() < failRate
 					? reject(new Error('Network error'))
 					: resolve(data)
 			),
-			800,
+			delay,
 		),
 	)
 
@@ -76,15 +76,9 @@ const View = (state, on) =>
 
 				...on('submit', event => {
 					event.preventDefault()
-
-					const formData = new FormData(event.target)
-					const text = formData.get('text')
-
-					event.target.reset()
-
 					return [
 						'todo/create',
-						{ text },
+						{ text: state.draft },
 					]
 				}),
 			},
@@ -93,6 +87,8 @@ const View = (state, on) =>
 				name: 'text',
 				placeholder: 'What needs doing?',
 				disabled: () => state.loading || state.saving,
+				value: () => state.draft,
+				...on('input', event => ['todo/draftChanged', { text: event.target.value }]),
 			}),
 
 			button(
@@ -141,6 +137,7 @@ export function createAsyncApp(mount) {
 	const state = vanX.reactive({
 		todos: [],
 		nextId: 1,
+		draft: '',
 
 		loading: false,
 		saving: false,
@@ -167,7 +164,6 @@ export function createAsyncApp(mount) {
 	// -----------------------------------------------------------------------------
 
 	const transitions = Object.freeze({
-
 		// --- Fetch lifecycle ---
 
 		'todos/fetchStarted': s => {
@@ -198,24 +194,24 @@ export function createAsyncApp(mount) {
 		},
 
 		// --- Create lifecycle ---
+		'todo/draftChanged': (s, { text }) => s.draft = text,
 
-		'todo/createStarted': s => {
+		'todo/createStarted': (s, { text }) => {
 			// Enforce operation constraints at the state-transition boundary.
 			if (s.loading || s.saving) return false
 
 			s.saving = true
 			s.createError = null
 
-			return true
+			s.draft = String(text ?? '').trim() || 'Untitled'
+
+			return s.draft
 		},
 
 		'todo/createSucceeded': (s, { text }) => {
 			s.saving = false
-
-			s.todos.push({
-				id: s.nextId++,
-				text,
-			})
+			s.draft = ''
+			s.todos.push({ id: s.nextId++, text })
 		},
 
 		'todo/createFailed': (s, message) => {
@@ -258,7 +254,9 @@ export function createAsyncApp(mount) {
 				const items = await fakeApi([
 					{ id: 1, text: 'Learn VanJS' },
 					{ id: 2, text: 'Build async dispatch' },
-				])
+				],
+					{ failRate: 0.3 }
+				)
 
 				dispatch(['todos/fetchSucceeded', items])
 
@@ -273,22 +271,16 @@ export function createAsyncApp(mount) {
 		// --- Create todo ---
 
 		'todo/create': async (payload, dispatch) => {
-
-			// Ask the transition to start the operation.
-			if (!dispatch(['todo/createStarted'])) return
+			const text = dispatch(['todo/createStarted', { text: payload?.text }])
+			if (!text) return
 
 			try {
-				const text = String(payload?.text ?? '').trim() || 'Untitled'
-
-				const saved = await fakeApi({ text })
+				const saved = await fakeApi({ text }, { failRate: 0.3 })
 
 				dispatch(['todo/createSucceeded', saved])
 
 			} catch (error) {
-				dispatch([
-					'todo/createFailed',
-					getErrorMessage(error),
-				])
+				dispatch(['todo/createFailed', getErrorMessage(error)])
 			}
 		},
 	})
