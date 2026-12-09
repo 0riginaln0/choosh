@@ -4,14 +4,42 @@ import { createRuntime } from './runtime.js'
 
 const { div, input, ul, li, button, em, form, p, small } = van.tags
 
+const TodoItem = (todo, on) =>
+	li(
+		() => todo.val.text,
+		button({ ...on('click', () => ['todo/remove', { id: todo.val.id }]) }, '✕'),
+	)
+
+const View = (state, on) =>
+	div(
+		form(
+			{
+				class: 'row',
+				...on('submit', event => {
+					event.preventDefault()
+
+					const formData = new FormData(event.target)
+					const text = formData.get('text')
+
+					event.target.reset()
+					return ['todo/add', { text }]
+				}),
+			},
+			input({ name: 'text', placeholder: 'What needs doing?' }),
+			button({ type: 'submit' }, 'Add'),
+		),
+		vanX.list(ul, state.todos, todo => TodoItem(todo, on)),
+		() => (state.isEmpty ? ul(li(em('Nothing to do'))) : ''),
+		() => state.count > 0
+			? p(small(() => `${state.count} item(s)`))
+			: '',
+	)
+
 export function createSyncApp(mount) {
 	const state = vanX.reactive({
 		todos: [],
 		nextId: 1,
 	})
-
-	state.count = vanX.calc(() => Object.keys(state.todos).length)
-	state.isEmpty = vanX.calc(() => state.count === 0)
 
 	const transitions = Object.freeze({
 		'todo/add': (s, { text }) => {
@@ -22,43 +50,15 @@ export function createSyncApp(mount) {
 		},
 	})
 
+	state.count = vanX.calc(() => Object.keys(state.todos).length)
+	state.isEmpty = vanX.calc(() => state.count === 0)
+
 	const { dispatch, on } = createRuntime({
 		state,
 		transitions,
 	})
 
-	const TodoItem = todo =>
-		li(
-			() => todo.val.text,
-			button({ ...on('click', () => ['todo/remove', { id: todo.val.id }]) }, '✕'),
-		)
-
-	const View = () =>
-		div(
-			form(
-				{
-					class: 'row',
-					...on('submit', event => {
-						event.preventDefault()
-
-						const formData = new FormData(event.target)
-						const text = formData.get('text')
-
-						event.target.reset()
-						return ['todo/add', { text }]
-					}),
-				},
-				input({ name: 'text', placeholder: 'What needs doing?' }),
-				button({ type: 'submit' }, 'Add'),
-			),
-			vanX.list(ul, state.todos, TodoItem),
-			() => (state.isEmpty ? ul(li(em('Nothing to do'))) : ''),
-			() => state.count > 0
-				? p(small(() => `${state.count} item(s)`))
-				: '',
-		)
-
-	van.add(mount, View())
+	van.add(mount, View(state, on))
 
 	return { state, dispatch }
 }

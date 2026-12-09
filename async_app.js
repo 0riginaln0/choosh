@@ -28,6 +28,111 @@ const fakeApi = (data, shouldFail = false) =>
 		),
 	)
 
+// -----------------------------------------------------------------------------
+// Views
+// -----------------------------------------------------------------------------
+
+const TodoItem = (todo, on) =>
+	li(
+		() => todo.val.text,
+
+		button(
+			{
+				...on('click', () => [
+					'todo/remove',
+					{ id: todo.val.id },
+				]),
+			},
+			'✕',
+		),
+	)
+
+const View = (state, on) =>
+	div(
+
+		// --- Fetch error ---
+
+		() => state.fetchError
+			? p(
+				{ style: 'color: red' },
+				`Could not load todos: ${state.fetchError}`,
+			)
+			: '',
+
+		// --- Create error ---
+
+		() => state.createError
+			? p(
+				{ style: 'color: red' },
+				`Could not create todo: ${state.createError}`,
+			)
+			: '',
+
+		// --- Create form ---
+
+		form(
+			{
+				class: 'row',
+
+				...on('submit', event => {
+					event.preventDefault()
+
+					const formData = new FormData(event.target)
+					const text = formData.get('text')
+
+					event.target.reset()
+
+					return [
+						'todo/create',
+						{ text },
+					]
+				}),
+			},
+
+			input({
+				name: 'text',
+				placeholder: 'What needs doing?',
+				disabled: () => state.loading || state.saving,
+			}),
+
+			button(
+				{
+					type: 'submit',
+					disabled: () => state.loading || state.saving,
+				},
+				() => (
+					state.saving
+						? 'Saving...'
+						: state.loading
+							? 'Loading...'
+							: 'Add'
+				),
+			),
+		),
+
+		// --- Loading indicator ---
+
+		() => state.loading
+			? p(em('Loading todos...'))
+			: '',
+
+		// --- Empty state ---
+
+		() => state.isEmpty
+			? p(em('Nothing to do'))
+			: '',
+
+		// --- Todo list ---
+
+		vanX.list(ul, state.todos, todo => TodoItem(todo, on)),
+
+		// --- Counter ---
+
+		() => state.count > 0
+			? p(small(() => `${state.count} item(s)`))
+			: '',
+	)
+
 export function createAsyncApp(mount) {
 	// -----------------------------------------------------------------------------
 	// Reactive state
@@ -195,115 +300,10 @@ export function createAsyncApp(mount) {
 	})
 
 	// -----------------------------------------------------------------------------
-	// Views
-	// -----------------------------------------------------------------------------
-
-	const TodoItem = todo =>
-		li(
-			() => todo.val.text,
-
-			button(
-				{
-					...on('click', () => [
-						'todo/remove',
-						{ id: todo.val.id },
-					]),
-				},
-				'✕',
-			),
-		)
-
-	const View = () =>
-		div(
-
-			// --- Fetch error ---
-
-			() => state.fetchError
-				? p(
-					{ style: 'color: red' },
-					`Could not load todos: ${state.fetchError}`,
-				)
-				: '',
-
-			// --- Create error ---
-
-			() => state.createError
-				? p(
-					{ style: 'color: red' },
-					`Could not create todo: ${state.createError}`,
-				)
-				: '',
-
-			// --- Create form ---
-
-			form(
-				{
-					class: 'row',
-
-					...on('submit', event => {
-						event.preventDefault()
-
-						const formData = new FormData(event.target)
-						const text = formData.get('text')
-
-						event.target.reset()
-
-						return [
-							'todo/create',
-							{ text },
-						]
-					}),
-				},
-
-				input({
-					name: 'text',
-					placeholder: 'What needs doing?',
-					disabled: () => state.loading || state.saving,
-				}),
-
-				button(
-					{
-						type: 'submit',
-						disabled: () => state.loading || state.saving,
-					},
-					() => (
-						state.saving
-							? 'Saving...'
-							: state.loading
-								? 'Loading...'
-								: 'Add'
-					),
-				),
-			),
-
-			// --- Loading indicator ---
-
-			() => state.loading
-				? p(em('Loading todos...'))
-				: '',
-
-			// --- Empty state ---
-
-			() => state.isEmpty
-				? p(em('Nothing to do'))
-				: '',
-
-			// --- Todo list ---
-
-			vanX.list(ul, state.todos, TodoItem),
-
-			// --- Counter ---
-
-			() => state.count > 0
-				? p(small(() => `${state.count} item(s)`))
-				: '',
-		)
-
-	// -----------------------------------------------------------------------------
 	// Application bootstrap
 	// -----------------------------------------------------------------------------
 
-	van.add(mount, View())
+	van.add(mount, View(state, on))
 
 	dispatch(['todos/fetch'])
 
