@@ -4,13 +4,35 @@ import { createRuntime } from './runtime.js'
 
 const { div, input, ul, li, button, em, form, p, small } = van.tags
 
-const TodoItem = (todo, on) =>
+const state = vanX.reactive({
+	todos: [],
+	nextId: 1,
+})
+
+state.count = vanX.calc(() => Object.keys(state.todos).length)
+state.isEmpty = vanX.calc(() => state.count === 0)
+
+const transitions = Object.freeze({
+	'todo/add': (s, { text }) => {
+		s.todos.push({ id: s.nextId++, text: text.trim() || 'Untitled' })
+	},
+	'todo/remove': (s, { id }) => {
+		vanX.replace(s.todos, todos => todos.filter(todo => todo.id !== id))
+	},
+})
+
+const { on } = createRuntime({
+	state,
+	transitions,
+})
+
+const TodoItem = todo =>
 	li(
 		() => todo.val.text,
 		button({ ...on('click', () => ['todo/remove', { id: todo.val.id }]) }, '✕'),
 	)
 
-const View = (state, on) =>
+const View = () =>
 	div(
 		form(
 			{
@@ -28,37 +50,11 @@ const View = (state, on) =>
 			input({ name: 'text', placeholder: 'What needs doing?' }),
 			button({ type: 'submit' }, 'Add'),
 		),
-		vanX.list(ul, state.todos, todo => TodoItem(todo, on)),
+		vanX.list(ul, state.todos, TodoItem),
 		() => (state.isEmpty ? ul(li(em('Nothing to do'))) : ''),
 		() => state.count > 0
 			? p(small(() => `${state.count} item(s)`))
 			: '',
 	)
 
-export function createSyncApp(mount) {
-	const state = vanX.reactive({
-		todos: [],
-		nextId: 1,
-	})
-
-	const transitions = Object.freeze({
-		'todo/add': (s, { text }) => {
-			s.todos.push({ id: s.nextId++, text: text.trim() || 'Untitled' })
-		},
-		'todo/remove': (s, { id }) => {
-			vanX.replace(s.todos, todos => todos.filter(todo => todo.id !== id))
-		},
-	})
-
-	state.count = vanX.calc(() => Object.keys(state.todos).length)
-	state.isEmpty = vanX.calc(() => state.count === 0)
-
-	const { dispatch, on } = createRuntime({
-		state,
-		transitions,
-	})
-
-	van.add(mount, View(state, on))
-
-	return { state, dispatch }
-}
+van.add(document.body, View())
