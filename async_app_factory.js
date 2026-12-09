@@ -47,6 +47,15 @@ const TodoItem = (todo, on) =>
 		),
 	)
 
+const validationMessage = event => {
+    const v = event.target.validity
+
+    if (v.valueMissing)    return 'Please enter something to do.'
+    if (v.patternMismatch) return 'Text cannot consist of spaces only.'
+
+    return ''
+}
+
 const View = (state, on) =>
 	div(
 
@@ -86,9 +95,15 @@ const View = (state, on) =>
 			input({
 				name: 'text',
 				placeholder: 'What needs doing?',
+				required: true,
+				pattern: '.*\\S.*',
 				disabled: () => state.loading || state.saving,
 				value: () => state.draft,
-				...on('input', event => ['todo/draftChanged', { text: event.target.value }]),
+				...on('invalid', event => event.target.setCustomValidity(validationMessage(event))),
+				...on('input', event => {
+					event.target.setCustomValidity('')
+					return ['todo/draftChanged', { text: event.target.value }]
+				}),
 			}),
 
 			button(
