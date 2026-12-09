@@ -4,10 +4,15 @@ import { createRuntime } from './runtime.js'
 
 const { div, input, ul, li, button, em, form, p, small } = van.tags
 
+// Views
+
 const TodoItem = (todo, on) =>
 	li(
 		() => todo.val.text,
-		button({ ...on('click', () => ['todo/remove', { id: todo.val.id }]) }, '✕'),
+		button(
+			{ ...on('click', () => ['todo/remove', { id: todo.val.id }]) },
+			'✕'
+		),
 	)
 
 const View = (state, on) =>
@@ -17,19 +22,21 @@ const View = (state, on) =>
 				class: 'row',
 				...on('submit', event => {
 					event.preventDefault()
-
 					const formData = new FormData(event.target)
 					const text = formData.get('text')
-
 					event.target.reset()
 					return ['todo/add', { text }]
 				}),
 			},
-			input({ name: 'text', placeholder: 'What needs doing?' }),
+			input({
+				name: 'text',
+				placeholder: 'What needs doing?',
+				required: true,
+			}),
 			button({ type: 'submit' }, 'Add'),
 		),
 		vanX.list(ul, state.todos, todo => TodoItem(todo, on)),
-		() => (state.isEmpty ? ul(li(em('Nothing to do'))) : ''),
+		() => (state.isEmpty ? p(em('Nothing to do')) : ''),
 		() => state.count > 0
 			? p(small(() => `${state.count} item(s)`))
 			: '',
@@ -40,18 +47,19 @@ export function createSyncApp(mount) {
 		todos: [],
 		nextId: 1,
 	})
+	state.count = vanX.calc(() => Object.keys(state.todos).length)
+	state.isEmpty = vanX.calc(() => state.count === 0)
 
 	const transitions = Object.freeze({
 		'todo/add': (s, { text }) => {
-			s.todos.push({ id: s.nextId++, text: text.trim() || 'Untitled' })
+			const normalized = String(text ?? '').trim()
+			s.todos.push({ id: s.nextId++, text: normalized || 'Untitled' })
 		},
 		'todo/remove': (s, { id }) => {
 			vanX.replace(s.todos, todos => todos.filter(todo => todo.id !== id))
 		},
 	})
 
-	state.count = vanX.calc(() => Object.keys(state.todos).length)
-	state.isEmpty = vanX.calc(() => state.count === 0)
 
 	const { dispatch, on } = createRuntime({
 		state,
