@@ -1,3 +1,22 @@
+# Quickstart
+
+```sh
+cd chush
+python server
+```
+
+http://localhost:8080/index.html
+
+Change the app.js file content to examples/async_app.js or examples/sync_app.js
+
+The async app produces more interesting logs in F12 console
+
+http://localhost:8080/double_index.html
+
+Both apps on one page
+
+
+
 # Lightweight SPA with VanJS + VanX
 
 A small, fine-grained reactive architecture with direct DOM updates, centralized state transitions, and explicit asynchronous effects.
