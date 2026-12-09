@@ -152,7 +152,7 @@ export function createAsyncApp(mount) {
 					{ id: 1, text: 'Learn VanJS' },
 					{ id: 2, text: 'Build async dispatch' },
 				],
-					{ failRate: 0.2 }
+					{ failRate: 0.3 }
 				)
 
 				dispatch(['todos/fetchSucceeded', items])
