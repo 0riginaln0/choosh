@@ -5,16 +5,19 @@ cd chush
 python server
 ```
 
-http://localhost:8080/index.html
-
-Change the app.js file content to examples/async_app.js or examples/sync_app.js
-
 The async app produces more interesting logs in F12 console
 
-http://localhost:8080/double_index.html
+Sync
+
+http://localhost:8080/index_sync.html
+
+Async
+
+http://localhost:8080/index_async.html
 
 Both apps on one page
 
+http://localhost:8080/index_double.html
 
 
 # Lightweight SPA with VanJS + VanX
