@@ -26,6 +26,7 @@ const TodoListView = (todos, on, status = 'all') => {
 	}
 
 	return div(
+		div(button({ ...on('click', ['route/navigate', '/']) }, 'Home' )),
 		h2(`Todos (${status})`),
 		div(
 			button({ ...on('click', ['route/navigate', '/todos']) }, 'All'),
