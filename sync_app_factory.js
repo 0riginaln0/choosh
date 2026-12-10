@@ -32,6 +32,8 @@ const View = (state, on) =>
 				name: 'text',
 				placeholder: 'What needs doing?',
 				required: true,
+				pattern: ".*\\S.*",
+				title:"This field can't contain only spaces."
 			}),
 			button({ type: 'submit' }, 'Add'),
 		),
@@ -52,8 +54,7 @@ export function createSyncApp(mount) {
 
 	const transitions = Object.freeze({
 		'todo/add': (s, { text }) => {
-			const normalized = String(text ?? '').trim()
-			s.todos.push({ id: s.nextId++, text: normalized || 'Untitled' })
+			s.todos.push({ id: s.nextId++, text: String(text ?? '').trim() })
 		},
 		'todo/remove': (s, { id }) => {
 			vanX.replace(s.todos, todos => todos.filter(todo => todo.id !== id))

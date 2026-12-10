@@ -51,6 +51,8 @@ const View = (state, on) =>
 				name: 'text',
 				placeholder: 'What needs doing?',
 				required: true,
+				pattern: ".*\\S.*",
+				title:"This field can't contain only spaces.",
 				disabled: () => state.loading || state.saving,
 				value: () => state.draft,
 				...on('input', event => {
@@ -122,7 +124,7 @@ export function createAsyncApp(mount) {
 
 			s.saving = true
 			s.createError = null
-			s.draft = String(text ?? '').trim() || 'Untitled'
+			s.draft = String(text ?? '').trim()
 
 			return s.draft
 		},
