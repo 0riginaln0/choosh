@@ -1,7 +1,7 @@
 import van from 'vanjs-core'
 import * as vanX from 'vanjs-ext'
 import { createRuntime } from 'runtime'
-import { routeTree } from 'router'
+import { routeTree, createRouter } from 'router'
 
 const { div, h2, p, button, ul, li, input, label, span } = van.tags
 
@@ -100,10 +100,12 @@ const View = (state, on) =>
 	)
 
 export function createRoutingApp(mount) {
+	const router = createRouter()
+
 	const initialPath = /\.html$/.test(location.pathname) ? '/' : location.pathname
 
 	const state = vanX.reactive({
-		url: initialPath + location.search,
+		url: router.initialUrl,
 		todos: [
 			{ id: 1, title: 'Learn Roda routing', comments: 'https://roda.jeremyevans.net/', done: true },
 			{ id: 2, title: 'Build VanJS app', comments: "Just don't overreact", done: false },
@@ -112,7 +114,7 @@ export function createRoutingApp(mount) {
 	})
 
 	const transitions = {
-		'route/changed': (s, url) => s.url = url,
+		...router.transitions,
 		'todos/toggle': (s, id) => {
 			const todo = s.todos.find((t) => t.id === id)
 			if (todo) todo.done = !todo.done
@@ -120,19 +122,11 @@ export function createRoutingApp(mount) {
 	}
 
 	const effects = {
-		'route/navigate': (path, dispatch) => {
-			if (path === location.pathname + location.search) return
-			history.pushState(null, '', path)
-			dispatch(['route/changed', path])
-		},
+		...router.effects,
 	}
 
-	const subscriptions = (_s, dispatch) => ({
-		'popstate': () => {
-			const listener = () => dispatch(['route/changed', location.pathname + location.search])
-			window.addEventListener('popstate', listener)
-			return () => window.removeEventListener('popstate', listener)
-		},
+	const subscriptions = (s, dispatch) => ({
+		...router.subscriptions(s, dispatch)
 	})
 
 	const { dispatch, on } = createRuntime({
