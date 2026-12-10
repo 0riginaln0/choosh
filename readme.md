@@ -4,7 +4,7 @@
 > 
 > [Hear the pronunciation 🔊](resources/choosh_pronunciation.wav)
 
-The worst way of building single page applications.
+The worst way to build single-page applications.
 
 - centralized state transitions
 - explicit asynchronous effects & subscriptions
