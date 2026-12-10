@@ -2,32 +2,29 @@
 
 ```sh
 cd chush
-python server
+python3 server.py
 ```
 
-The async app produces more interesting logs in F12 console
+Change the app.js and hard refresh the page.
 
-Sync
+http://localhost:8080/index_app.html
 
-http://localhost:8080/index_sync.html
 
-Async
-
-http://localhost:8080/index_async.html
-
-Both apps on one page
+Apps can be combined:
 
 http://localhost:8080/index_double.html
 
 
-# Lightweight SPA with VanJS + VanX
+# Choosh
 
-A small, fine-grained reactive architecture with direct DOM updates, centralized state transitions, and explicit asynchronous effects.
+> **Pronunciation:** `/tʃuːʂ/` (rhymes with *whoosh*, from Russian «чушь» - *"nonsense"*).
 
-## References
+A lightweight framework for Single Page Applications.
 
-- [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js)
-- [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js)
+It provides a reactive architecture with:
+- direct DOM updates (thanks to [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js))
+- centralized state transitions
+- explicit asynchronous effects
 
 ## Core Architecture
 

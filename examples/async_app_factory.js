@@ -1,6 +1,6 @@
 import van from 'vanjs-core'
 import * as vanX from 'vanjs-ext'
-import { createRuntime } from './runtime.js'
+import { createRuntime } from 'runtime'
 
 const { div, input, ul, li, button, em, form, p, small } = van.tags
 
@@ -55,9 +55,7 @@ const View = (state, on) =>
 				title:"This field can't contain only spaces.",
 				disabled: () => state.loading || state.saving,
 				value: () => state.draft,
-				...on('input', event => {
-					return ['todo/draftChanged', { text: event.target.value }]
-				}),
+				...on('input', event => ['todo/draftChanged', { text: event.target.value }]),
 			}),
 			button(
 				{ type: 'submit', disabled: () => state.loading || state.saving },

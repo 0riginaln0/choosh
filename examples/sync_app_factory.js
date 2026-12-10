@@ -1,6 +1,6 @@
 import van from 'vanjs-core'
 import * as vanX from 'vanjs-ext'
-import { createRuntime } from './runtime.js'
+import { createRuntime } from 'runtime'
 
 const { div, input, ul, li, button, em, form, p, small } = van.tags
 
