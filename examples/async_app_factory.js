@@ -20,8 +20,6 @@ const fakeApi = (data, { delay = 800, failRate = 0 } = {}) =>
 		),
 	)
 
-// Views
-
 const TodoItem = (todo, on) =>
 	li(
 		() => todo.val.text,
@@ -41,7 +39,6 @@ const View = (state, on) =>
 			: '',
 		form(
 			{
-				class: 'row',
 				...on('submit', event => {
 					event.preventDefault()
 					return ['todo/create', { text: state.draft }]
@@ -52,7 +49,7 @@ const View = (state, on) =>
 				placeholder: 'What needs doing?',
 				required: true,
 				pattern: ".*\\S.*",
-				title:"This field can't contain only spaces.",
+				title: "This field can't contain only spaces.",
 				disabled: () => state.loading || state.saving,
 				value: () => state.draft,
 				...on('input', event => ['todo/draftChanged', { text: event.target.value }]),
@@ -95,7 +92,7 @@ export function createAsyncApp(mount) {
 	state.count = vanX.calc(() => Object.keys(state.todos).length)
 	state.isEmpty = vanX.calc(() => !state.loading && !state.fetchError && state.count === 0)
 
-	const transitions = Object.freeze({
+	const transitions = {
 
 		'todos/fetchStarted': s => {
 			if (s.loading || s.saving) return false
@@ -105,11 +102,13 @@ export function createAsyncApp(mount) {
 
 			return true
 		},
+
 		'todos/fetchSucceeded': (s, items) => {
 			s.loading = false
 			vanX.replace(s.todos, items)
 			s.nextId = items.reduce((max, todo) => Math.max(max, todo.id), 0) + 1
 		},
+
 		'todos/fetchFailed': (s, message) => {
 			s.loading = false
 			s.fetchError = message
@@ -120,17 +119,25 @@ export function createAsyncApp(mount) {
 		'todo/createStarted': (s, { text }) => {
 			if (s.loading || s.saving) return false
 
+			const draft = String(text ?? '').trim()
+			if (!draft) {
+				s.createError = 'Todo text cannot be empty.'
+				return false
+			}
+
 			s.saving = true
 			s.createError = null
-			s.draft = String(text ?? '').trim()
+			s.draft = draft
 
-			return s.draft
+			return draft
 		},
+
 		'todo/createSucceeded': (s, { text }) => {
 			s.saving = false
 			s.draft = ''
 			s.todos.push({ id: s.nextId++, text })
 		},
+
 		'todo/createFailed': (s, message) => {
 			s.saving = false
 			s.createError = message
@@ -140,9 +147,9 @@ export function createAsyncApp(mount) {
 			vanX.replace(s.todos, todos => todos.filter(todo => todo.id !== id))
 		},
 
-	})
+	}
 
-	const effects = Object.freeze({
+	const effects = {
 
 		'todos/fetch': async (_payload, dispatch) => {
 			if (!dispatch(['todos/fetchStarted'])) return
@@ -174,7 +181,7 @@ export function createAsyncApp(mount) {
 			}
 		},
 
-	})
+	}
 
 	const { dispatch, on } = createRuntime({
 		state,

@@ -4,8 +4,6 @@ import { createRuntime } from 'runtime'
 
 const { div, input, ul, li, button, em, form, p, small } = van.tags
 
-// Views
-
 const TodoItem = (todo, on) =>
 	li(
 		() => todo.val.text,
@@ -19,13 +17,9 @@ const View = (state, on) =>
 	div(
 		form(
 			{
-				class: 'row',
 				...on('submit', event => {
 					event.preventDefault()
-					const formData = new FormData(event.target)
-					const text = formData.get('text')
-					event.target.reset()
-					return ['todo/add', { text }]
+					return ['todo/add', { text: state.draft }]
 				}),
 			},
 			input({
@@ -33,7 +27,9 @@ const View = (state, on) =>
 				placeholder: 'What needs doing?',
 				required: true,
 				pattern: ".*\\S.*",
-				title:"This field can't contain only spaces."
+				title: "This field can't contain only spaces.",
+				value: () => state.draft,
+				...on('input', event => ['todo/draftChanged', { text: event.target.value }]),
 			}),
 			button({ type: 'submit' }, 'Add'),
 		),
@@ -48,19 +44,26 @@ export function createSyncApp(mount) {
 	const state = vanX.reactive({
 		todos: [],
 		nextId: 1,
+		draft: '',
 	})
 	state.count = vanX.calc(() => Object.keys(state.todos).length)
 	state.isEmpty = vanX.calc(() => state.count === 0)
 
-	const transitions = Object.freeze({
+	const transitions = {
+
+		'todo/draftChanged': (s, { text }) => (s.draft = text),
+
 		'todo/add': (s, { text }) => {
 			s.todos.push({ id: s.nextId++, text: String(text ?? '').trim() })
+			s.draft = ''
+			return true
 		},
+
 		'todo/remove': (s, { id }) => {
 			vanX.replace(s.todos, todos => todos.filter(todo => todo.id !== id))
 		},
-	})
 
+	}
 
 	const { dispatch, on } = createRuntime({
 		state,
