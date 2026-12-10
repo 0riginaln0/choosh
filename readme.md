@@ -9,6 +9,7 @@ The worst way to build single-page applications.
 - centralized state transitions
 - explicit asynchronous effects & subscriptions
 - direct DOM updates (thanks to [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js))
+- 16.1 kB of raw JS.
 
 ## Check it out
 
