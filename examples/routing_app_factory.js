@@ -102,8 +102,6 @@ const View = (state, on) =>
 export function createRoutingApp(mount) {
 	const router = createRouter()
 
-	const initialPath = /\.html$/.test(location.pathname) ? '/' : location.pathname
-
 	const state = vanX.reactive({
 		url: router.initialUrl,
 		todos: [
