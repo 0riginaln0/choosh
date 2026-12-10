@@ -2,9 +2,9 @@ import van from 'vanjs-core'
 import * as vanX from 'vanjs-ext'
 import { createRuntime } from 'runtime'
 
-const { div, h2, p, button } = van.tags
+const { div, h2, p, button, ul, li, input, label, span } = van.tags
 
-function routeTree(rawUrl, callback) {
+function routeTree(rawUrl, callback, fallback = () => h2('404 - Not found')) {
 	const url = new URL(rawUrl, location.origin)
 	let remaining = url.pathname.replace(/^\/+|\/+$/g, '')
 	const searchParams = url.searchParams
@@ -15,14 +15,13 @@ function routeTree(rawUrl, callback) {
 		const values = []
 		for (const key of keys) {
 			const val = searchParams.get(key)
-			if (val === null || val === '') return null // missing or empty fails match
+			if (val === null || val === '') return null
 			values.push(val)
 		}
 		return values
 	}
 
 	const r = {
-		// r.is('items', fn) OR r.is('items', { param: 'category' }, (category) => ...)
 		is(target, optsOrFn, maybeFn) {
 			const fn = typeof optsOrFn === 'function' ? optsOrFn : maybeFn
 			const opts = typeof optsOrFn === 'function' ? null : optsOrFn
@@ -36,7 +35,6 @@ function routeTree(rawUrl, callback) {
 			return fn(...matchedParams)
 		},
 
-		// r.on('todos', fn) OR r.on('todos', { param: 'tab' }, (tab) => ...)
 		on(prefix, optsOrFn, maybeFn) {
 			const fn = typeof optsOrFn === 'function' ? optsOrFn : maybeFn
 			const opts = typeof optsOrFn === 'function' ? null : optsOrFn
@@ -54,7 +52,6 @@ function routeTree(rawUrl, callback) {
 			return res
 		},
 
-		// Mirrors Roda's built-in Integer class matcher (r.on Integer)
 		integer(fn) {
 			const [head, ...tail] = remaining.split('/')
 			if (head && /^\d+$/.test(head)) {
@@ -67,75 +64,138 @@ function routeTree(rawUrl, callback) {
 		},
 	}
 
-	return callback(r) ?? h2('404 - Not found')
+	return callback(r) ?? fallback()
 }
 
-const Page = (url) =>
-	routeTree(url, (r) =>
-		r.is('', () => h2('Home / Todo list'))
-		||
-		r.is('about', () => h2('About'))
-		||
-		r.is('items', { param: 'category' }, (category) =>
-			div(
-				h2('Items'),
-				p(`Filtering items by category: ${category}`),
-			)
-		)
-		||
-		r.is('items', () =>
-			div(
-				h2('Items'),
-				p('Showing all items'),
-			)
-		)
-		||
-		r.on('todos', () =>
-			r.is('', () => h2('Todo list'))
-			||
-			r.integer((id) =>
-				r.is('', { param: 'tab' }, (tab) =>
-					div(
-						h2(`Todo #${id}`),
-						p(`Active tab: ${tab}`),
-					)
-				)
-				||
-				r.is('', () =>
-					div(
-						h2(`Todo #${id}`),
-						p('Todo detail page (overview)'),
-					)
-				)
-			)
-		)
+// --- Extracted View Constants ---
+
+const HomeView = (todos, on) =>
+	div(
+		h2('Home'),
+		p(() => `You have ${todos.filter((t) => !t.done).length} remaining todos.`),
+		button({ ...on('click', ['route/navigate', '/todos']) }, 'Go to Todos'),
 	)
+
+const AboutView = () =>
+	div(
+		h2('About'),
+		p('Roda-style routing tree powered by VanJS.'),
+	)
+
+const TodoListView = (todos, on, status = 'all') => {
+	const isHidden = (todo) => {
+		if (status === 'active') return todo.done
+		if (status === 'done') return !todo.done
+		return false
+	}
+
+	return div(
+		h2(`Todos (${status})`),
+		div(
+			button({ ...on('click', ['route/navigate', '/todos']) }, 'All'),
+			button({ ...on('click', ['route/navigate', '/todos?status=active']) }, 'Active'),
+			button({ ...on('click', ['route/navigate', '/todos?status=done']) }, 'Completed'),
+		),
+		vanX.list(ul, todos, (todo) =>
+			li(
+				{ hidden: () => isHidden(todo.val) },
+				label(
+					input({
+						type: 'checkbox',
+						checked: () => todo.val.done,
+						...on('change', ['todos/toggle', todo.val.id]),
+					}),
+					span(
+						{ style: () => todo.val.done ? 'text-decoration: line-through' : '' },
+						` ${todo.val.title} `,
+					),
+				),
+				button({ ...on('click', ['route/navigate', `/todos/${todo.val.id}`]) }, 'Details'),
+			)
+		),
+	)
+}
+
+
+const TodoDetailView = (todo, on, tab = 'overview') =>
+	div(
+		h2(`Todo #${todo.id}: ${todo.title}`),
+		div(
+			button({ ...on('click', ['route/navigate', `/todos/${todo.id}`]) }, 'Overview'),
+			button({ ...on('click', ['route/navigate', `/todos/${todo.id}?tab=comments`]) }, 'Comments'),
+		),
+		tab === 'comments'
+			? p(`Comments for "${todo.title}"...`)
+			: p(() => `Status: ${todo.done ? 'Completed' : 'Active'}`),
+		button({ ...on('click', ['todos/toggle', todo.id]) }, 'Toggle Status'),
+	)
+
+const NotFoundView = () => h2('404 - Not found')
+
+const Page = (state, on) =>
+	routeTree(
+		state.url,
+		(r) =>
+			r.is('', () => HomeView(state.todos, on))
+			||
+			r.is('about', AboutView)
+			||
+			r.on('todos', () =>
+				r.is('', { param: 'status' }, (status) => TodoListView(state.todos, on, status))
+				||
+				r.is('', () => TodoListView(state.todos, on))
+				||
+				r.integer((id) => {
+					const index = vanX.raw(state.todos).findIndex((t) => t.id === id)
+					if (index === -1) return NotFoundView()
+					const todo = state.todos[index]
+
+					return r.is('', { param: 'tab' }, (tab) => TodoDetailView(todo, on, tab))
+						||
+						r.is('', () => TodoDetailView(todo, on))
+				})
+			),
+		NotFoundView
+	)
+
+
+// --- Shell & Runtime ---
 
 const View = (state, on) =>
 	div(
 		h2('Routing demo'),
-		button({ ...on('click', ['route/navigate', '/items']) }, 'All Items'),
-		button({ ...on('click', ['route/navigate', '/items?category=books']) }, 'Books'),
+		button({ ...on('click', ['route/navigate', '/']) }, 'Home'),
 		button({ ...on('click', ['route/navigate', '/todos']) }, 'Todos'),
-		button({ ...on('click', ['route/navigate', '/todos/42']) }, 'Todo 42'),
-		button({ ...on('click', ['route/navigate', '/todos/42?tab=comments']) }, 'Todo 42 (Comments)'),
+		button({ ...on('click', ['route/navigate', '/todos?status=active']) }, 'Active Todos'),
+		button({ ...on('click', ['route/navigate', '/todos/1']) }, 'Todo #1'),
+		button({ ...on('click', ['route/navigate', '/todos/1?tab=comments']) }, 'Todo #1 (Comments)'),
 		button({ ...on('click', ['route/navigate', '/about']) }, 'About'),
 		button({ ...on('click', ['route/navigate', '/unknown']) }, 'Unknown'),
 		p(() => `URL: ${state.url}`),
-		() => Page(state.url),
+		() => Page(state, on),
 	)
 
 export function createRoutingApp(mount) {
 	const state = vanX.reactive({
 		url: location.pathname + location.search,
+		todos: [
+			{ id: 1, title: 'Learn Roda routing', done: true },
+			{ id: 2, title: 'Build VanJS app', done: false },
+			{ id: 3, title: 'Ship to production', done: false },
+		],
 	})
 
 	const transitions = {
 		'route/changed': (s, url) => s.url = url,
+		'todos/toggle': (s, id) => {
+			const todo = s.todos.find((t) => t.id === id)
+			if (todo) todo.done = !todo.done
+		},
 	}
 
 	const effects = {
 		'route/navigate': (path, dispatch) => {
+			if (path === location.pathname + location.search) return
 			history.pushState(null, '', path)
 			dispatch(['route/changed', path])
 		},
