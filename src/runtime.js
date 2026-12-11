@@ -4,7 +4,7 @@ export function createRuntime({
 	state,
 	transitions = {},
 	effects = {},
-	subscriptions,
+	subscriptions = () => ({}),
 }) {
 	function dispatch(action) {
 		const [type, payload] = action
@@ -15,28 +15,19 @@ export function createRuntime({
 				console.log('[Transition]', type, payload ?? '')
 				result = transitions[type](state, payload)
 			} catch (error) {
-				reportError(`transition "${type}"`, error)
+				console.error(`[Transition] "${type}"`, error)
 				return
 			}
 			return result
 		}
 
 		if (Object.hasOwn(effects, type)) {
-			const effect = effects[type]
 			console.log('[Effect]', type, payload ?? '')
-			try {
-				return Promise.resolve(
-					effect(payload, dispatch),
-				).catch(error => {
-					console.error(`[dispatch] Effect "${type}" failed:`, error)
-				})
-			} catch (error) {
-				console.error(`[dispatch] Effect "${type}" threw:`, error)
-				return Promise.resolve()
-			}
+			return (async () => effects[type](payload, dispatch))()
+				.catch(error => console.error(`[Dispatch] Effect "${type}":`, error))
 		}
 
-		console.warn(`[dispatch] Unknown action: ${type}`)
+		console.warn(`[Dispatch] Unknown action: ${type}`)
 	}
 
 	const on = (event, action) => ({
@@ -47,36 +38,34 @@ export function createRuntime({
 		},
 	})
 
-	if (subscriptions) {
-		const active = new Map()
+	const active = new Map()
 
-		van.derive(() => {
-			const next = subscriptions(state, dispatch) ?? {}
+	van.derive(() => {
+		const next = subscriptions(state, dispatch)
 
-			for (const [key, stop] of active) {
-				if (!next[key]) {
-					try {
-						stop?.()
-					} catch (error) {
-						reportError(`subscription "${key}" cleanup`, error)
-					}
-					active.delete(key)
+		for (const [key, stop] of active) {
+			if (!next[key]) {
+				try {
+					stop?.()
+				} catch (error) {
+					console.error(`[Subscription] "${key}" cleanup`, error)
+				}
+				active.delete(key)
+			}
+		}
+
+		for (const [key, start] of Object.entries(next)) {
+			if (start && !active.has(key)) {
+				try {
+					active.set(key, start())
+				} catch (error) {
+					active.set(key, () => { })
+					console.error(`[Subscription] "${key}" start`, error)
 				}
 			}
+		}
+	})
 
-			for (const [key, start] of Object.entries(next)) {
-				if (start && !active.has(key)) {
-					try {
-						const stop = start()
-						active.set(key, typeof stop === 'function' ? stop : () => { })
-					} catch (error) {
-						active.set(key, () => { })
-						reportError(`subscription "${key}" start`, error)
-					}
-				}
-			}
-		})
-	}
 
 	return { dispatch, on }
 }
