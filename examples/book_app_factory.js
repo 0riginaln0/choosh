@@ -5,14 +5,10 @@ import { createRuntime } from 'runtime'
 
 const { div, pre } = van.tags
 
-// STATE
-
 const init = () => vanX.reactive({
 	status: 'loading',
 	fullText: null,
 })
-
-// UPDATE
 
 const transitions = {
 	'book/fetchStarted': (s) => {
@@ -30,9 +26,7 @@ const transitions = {
 	}
 }
 
-// EFFECTS
-
-const effects = {
+const commands = {
 	'book/fetch': async (_payload, dispatch) => {
 		dispatch(['book/fetchStarted'])
 
@@ -50,9 +44,7 @@ const effects = {
 	},
 }
 
-// VIEW
-
-const view = (state) =>
+const View = (state) =>
 	div(() => {
 		switch (state.status) {
 			case 'loading':
@@ -66,20 +58,14 @@ const view = (state) =>
 		}
 	})
 
-// APP
-
 export function createBookApp(mount) {
 	const state = init()
-
 	const { dispatch } = createRuntime({
 		state,
 		transitions,
-		effects,
+		commands,
 	})
-
-	van.add(mount, view(state))
-
+	van.add(mount, View(state))
 	dispatch(['book/fetch'])
-
 	return { state, dispatch }
 }

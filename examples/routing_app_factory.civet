@@ -101,7 +101,7 @@ export function createRoutingApp(mount)
       todo.done = not todo.done if todo?
   }
 
-  effects := { ...router.effects }
+  commands := { ...router.commands }
 
   subscriptions := (s, dispatch) => {
     ...router.subscriptions(s, dispatch)
@@ -110,7 +110,7 @@ export function createRoutingApp(mount)
   { dispatch, on } := createRuntime {
     state
     transitions
-    effects
+    commands
     subscriptions
   }
 

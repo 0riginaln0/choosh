@@ -5,14 +5,10 @@ import { createRuntime } from 'runtime'
 
 const { div, h2, button, blockquote, p, cite } = van.tags
 
-// MODEL
-
 const init = () => vanX.reactive({
 	status: 'loading',
 	quote: null,
 })
-
-// UPDATE
 
 const transitions = {
 	'quote/fetchStarted': s => {
@@ -30,27 +26,7 @@ const transitions = {
 	},
 }
 
-// EFFECTS
-
-const decodeQuote = data => {
-	if (
-		typeof data?.quote !== 'string' ||
-		typeof data?.source !== 'string' ||
-		typeof data?.author !== 'string' ||
-		!Number.isInteger(data?.year)
-	) {
-		throw new Error('Invalid quote data')
-	}
-
-	return {
-		quote: data.quote,
-		source: data.source,
-		author: data.author,
-		year: data.year,
-	}
-}
-
-const effects = {
+const commands = {
 	'quote/fetch': async (_, dispatch) => {
 		dispatch(['quote/fetchStarted'])
 
@@ -70,9 +46,25 @@ const effects = {
 	},
 }
 
-// VIEW
+const decodeQuote = data => {
+	if (
+		typeof data?.quote !== 'string' ||
+		typeof data?.source !== 'string' ||
+		typeof data?.author !== 'string' ||
+		!Number.isInteger(data?.year)
+	) {
+		throw new Error('Invalid quote data')
+	}
 
-const viewQuote = (state, on) => () => {
+	return {
+		quote: data.quote,
+		source: data.source,
+		author: data.author,
+		year: data.year,
+	}
+}
+
+const ViewQuote = (state, on) => () => {
 	switch (state.status) {
 		case 'failure':
 			return div(
@@ -107,25 +99,20 @@ const viewQuote = (state, on) => () => {
 	}
 }
 
-
-const view = (state, on) =>
+const View = (state, on) =>
 	div(
 		h2('Random Quotes'),
-		viewQuote(state, on)
+		ViewQuote(state, on)
 	)
-
-// APP
 
 export function createQuotesApp(mount) {
 	const state = init()
 	const { dispatch, on } = createRuntime({
 		state,
 		transitions,
-		effects,
+		commands,
 	})
-
-	van.add(mount, view(state, on))
+	van.add(mount, View(state, on))
 	dispatch(['quote/fetch'])
-
 	return { state, dispatch }
 }

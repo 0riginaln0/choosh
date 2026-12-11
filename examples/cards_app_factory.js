@@ -5,11 +5,9 @@ import { createRuntime } from 'runtime'
 
 const { div, button } = van.tags
 
-
-const init = () =>
-	vanX.reactive({
-		card: cards[2],
-	})
+const init = () => vanX.reactive({
+	card: cards[2],
+})
 
 const cards = [
 	{ name: 'Ace',   face: '🂡' },
@@ -30,13 +28,9 @@ const cards = [
 const cardGenerator = () =>
 	cards[Math.floor(Math.random() * cards.length)]
 
-// TRANSITIONS
-
 const transitions = {
 	'card/draw': (s) => s.card = cardGenerator(),
 }
-
-// VIEW
 
 const view = (state, on) =>
 	div(
@@ -44,17 +38,12 @@ const view = (state, on) =>
 		div({ style: 'font-size: 12em' }, () => state.card.face)
 	)
 
-// APP
-
 export function createCardsApp(mount) {
 	const state = init()
-
 	const { dispatch, on } = createRuntime({
 		state,
 		transitions,
 	})
-
 	van.add(mount, view(state, on))
-
 	return { state, dispatch }
 }

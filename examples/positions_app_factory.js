@@ -4,30 +4,23 @@ import { createRuntime } from 'runtime'
 
 const { button } = van.tags
 
-// STATE
-
-const init = () =>
-	vanX.reactive({
-		position: {
-			x: 100,
-			y: 100,
-		}
-	})
+const init = () => vanX.reactive({
+	position: {
+		x: 100,
+		y: 100,
+	}
+})
 
 const positionGenerator = () => ({
 	x: Math.floor(Math.random() * 301) + 50,
 	y: Math.floor(Math.random() * 301) + 50,
 })
 
-// TRANSITIONS
-
 const transitions = {
 	'position/clicked': (s) => s.position = positionGenerator()
 }
 
-// VIEW
-
-const view = (state, on) =>
+const View = (state, on) =>
 	button(
 		{
 			style: () =>
@@ -39,17 +32,12 @@ const view = (state, on) =>
 		'Click me!',
 	)
 
-// APP
-
 export function createPositionsApp(mount) {
 	const state = init()
-
 	const { dispatch, on } = createRuntime({
 		state,
 		transitions,
 	})
-
-	van.add(mount, view(state, on))
-
+	van.add(mount, View(state, on))
 	return { state, dispatch }
 }

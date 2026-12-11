@@ -119,8 +119,8 @@ export function createRoutingApp(mount) {
 		},
 	}
 
-	const effects = {
-		...router.effects,
+	const commands = {
+		...router.commands,
 	}
 
 	const subscriptions = (s, dispatch) => ({
@@ -130,7 +130,7 @@ export function createRoutingApp(mount) {
 	const { dispatch, on } = createRuntime({
 		state,
 		transitions,
-		effects,
+		commands,
 		subscriptions,
 	})
 

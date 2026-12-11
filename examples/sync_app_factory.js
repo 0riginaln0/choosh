@@ -4,6 +4,30 @@ import { createRuntime } from 'runtime'
 
 const { div, input, ul, li, button, em, form, p, small } = van.tags
 
+const init = () => {
+	const state = vanX.reactive({
+		todos: [],
+		nextId: 1,
+		draft: '',
+	})
+	state.count = vanX.calc(() => Object.keys(state.todos).length)
+	state.isEmpty = vanX.calc(() => state.count === 0)
+	return state
+}
+
+const transitions = {
+	'todo/draftChanged': (s, { text }) => s.draft = text,
+
+	'todo/add': (s, { text }) => {
+		s.todos.push({ id: s.nextId++, text: String(text ?? '').trim() })
+		s.draft = ''
+	},
+
+	'todo/remove': (s, { id }) => {
+		vanX.replace(s.todos, todos => todos.filter(todo => todo.id !== id))
+	},
+}
+
 const TodoItem = (todo, on) =>
 	li(
 		() => todo.val.text,
@@ -41,35 +65,11 @@ const View = (state, on) =>
 	)
 
 export function createSyncApp(mount) {
-	const state = vanX.reactive({
-		todos: [],
-		nextId: 1,
-		draft: '',
-	})
-	state.count = vanX.calc(() => Object.keys(state.todos).length)
-	state.isEmpty = vanX.calc(() => state.count === 0)
-
-	const transitions = {
-
-		'todo/draftChanged': (s, { text }) => (s.draft = text),
-
-		'todo/add': (s, { text }) => {
-			s.todos.push({ id: s.nextId++, text: String(text ?? '').trim() })
-			s.draft = ''
-		},
-
-		'todo/remove': (s, { id }) => {
-			vanX.replace(s.todos, todos => todos.filter(todo => todo.id !== id))
-		},
-
-	}
-
+	const state = init()
 	const { dispatch, on } = createRuntime({
 		state,
 		transitions,
 	})
-
 	van.add(mount, View(state, on))
-
 	return { state, dispatch }
 }
