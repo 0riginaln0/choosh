@@ -7,7 +7,7 @@
 The worst way to build single-page applications.
 
 - Centralized, state-machine-like state transitions
-- Direct DOM updates (powered to [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js))
+- Direct DOM updates (powered by [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js))
 - 16.7 kB of raw JS.
 
 ## Check it out
