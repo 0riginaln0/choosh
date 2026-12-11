@@ -27,8 +27,8 @@ python3 server.py
 
 **Events** - `[type, payload]` tuples passed to `dispatch`.
 
-**Transitions** - Synchronous `(state, payload)` handlers. Update **state**.
+**Transitions** - Synchronous `(state, payload)` handlers. Update **State**.
 
-**Commands** - Asynchronous `(payload, dispatch)` handlers. Perform side effects. Dispatch **events** as they progress.
+**Commands** - Asynchronous `(payload, dispatch)` handlers. Perform side effects. Dispatch **Events** as they progress.
 
-**Subscriptions** - Too hard to explain. Check examples.
+**Subscriptions** - Too hard to explain. Check examples. Read **State**, Dispatch **Events**.
