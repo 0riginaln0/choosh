@@ -7,8 +7,8 @@ export function createRuntime({
 	subscriptions = () => ({}),
 	debug = true,
 }) {
-	function dispatch(action) {
-		const [type, payload] = action
+	function dispatch(event) {
+		const [type, payload] = event
 
 		if (Object.hasOwn(transitions, type)) {
 			let result
@@ -28,45 +28,44 @@ export function createRuntime({
 				.catch(error => console.error(`[Dispatch] Command "${type}" failed:`, error))
 		}
 
-		console.warn(`[Dispatch] Unknown action: ${type}`)
+		console.warn(`[Dispatch] Unknown event: ${type}`)
 	}
 
-	const on = (event, action) => ({
-		['on' + event]: (domEvent) => {
-			const result = typeof action === 'function' ? action(domEvent) : action
-			if (result == null) return
-			dispatch(result)
+	const on = (domEventName, handlerOrEvent) => ({
+		['on' + domEventName]: (domEvent) => {
+			const event = typeof handlerOrEvent === 'function' ? handlerOrEvent(domEvent) : handlerOrEvent
+			if (event == null) return
+			dispatch(event)
 		},
 	})
 
-	const active = new Map()
+	const activeSubscriptions = new Map()
 
 	van.derive(() => {
 		const next = subscriptions(state, dispatch)
 
-		for (const [key, stop] of active) {
+		for (const [key, stop] of activeSubscriptions) {
 			if (!next[key]) {
 				try {
 					stop?.()
 				} catch (error) {
 					console.error(`[Subscription] "${key}" cleanup failed:`, error)
 				}
-				active.delete(key)
+				activeSubscriptions.delete(key)
 			}
 		}
 
 		for (const [key, start] of Object.entries(next)) {
-			if (start && !active.has(key)) {
+			if (start && !activeSubscriptions.has(key)) {
 				try {
-					active.set(key, start())
+					activeSubscriptions.set(key, start())
 				} catch (error) {
-					active.set(key, () => { })
+					activeSubscriptions.set(key, () => { })
 					console.error(`[Subscription] "${key}" start failed:`, error)
 				}
 			}
 		}
 	})
-
 
 	return { dispatch, on }
 }

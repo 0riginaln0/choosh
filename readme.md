@@ -25,7 +25,9 @@ python3 server.py
 
 **State** - Reactive store of data and derived values. Single source of truth.
 
-**Events** - `[type, payload]` tuples passed to `dispatch`.
+**Events** - `[type, payload]` tuples passed to **dispatch()**.
+
+**dispatch(event)** - Routes an **Event** to the matching **Transition** or **Command**.
 
 **Transitions** - Synchronous `(state, payload)` handlers. Update **State**.
 
