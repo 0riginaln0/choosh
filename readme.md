@@ -23,16 +23,12 @@ python3 server.py
 
 ## Vocabulary
 
-*facts* - what happened.
-
-*requests* - what to do.
-
 **State** - Reactive store of data and derived values. Single source of truth.
 
-**Events** - `[type, payload]` tuples passed to `dispatch`. Describes a *fact* or a *request*.
+**Events** - `[type, payload]` tuples passed to `dispatch`.
 
-**Transitions** - Synchronous `(state, payload)` handlers *facts*. Update **state**.
+**Transitions** - Synchronous `(state, payload)` handlers. Update **state**.
 
-**Commands** - Asynchronous `(payload, dispatch)` handlers for *requests*. Perform side effects. Dispatch **events** as they progress.
+**Commands** - Asynchronous `(payload, dispatch)` handlers. Perform side effects. Dispatch **events** as they progress.
 
 **Subscriptions** - Too hard to explain. Check examples.
