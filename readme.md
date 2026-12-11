@@ -27,12 +27,12 @@ python3 server.py
 
 *requests* - what to do.
 
-*State* - Reactive store of data and derived values. Single source of truth.
+**State** - Reactive store of data and derived values. Single source of truth.
 
-*Events* - `[type, payload]` tuples passed to `dispatch`.
+**Events** - `[type, payload]` tuples passed to `dispatch`. Describes a *fact* or a *request*.
 
-*Transitions* - Synchronous `(state, payload)` handlers facts. Update *state*.
+**Transitions** - Synchronous `(state, payload)` handlers *facts*. Update **state**.
 
-*Commands* - Asynchronous `(payload, dispatch)` handlers for requests. Perform side effects. Dispatch *events* as they progress.
+**Commands** - Asynchronous `(payload, dispatch)` handlers for *requests*. Perform side effects. Dispatch **events** as they progress.
 
-*Subscriptions* - Too hard to explain. Check examples.
+**Subscriptions** - Too hard to explain. Check examples.
