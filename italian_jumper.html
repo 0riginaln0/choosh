@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Choosh</title>
+	<script type="importmap">
+	{
+		"imports": {
+			"vanjs-core": "/vendor/van.js",
+			"vanjs-ext": "/vendor/van-x.js",
+			"runtime": "/src/runtime.js",
+			"router": "/src/router.js"
+		}
+	}
+	</script>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      background: #eaf3f5;
+      color: #263238;
+      font-family: system-ui, sans-serif;
+    }
+
+    #app {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 19px;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #72838a;
+      margin-top: 3px;
+    }
+
+    .status {
+      font: 12px monospace;
+      color: #65777e;
+    }
+
+    #game {
+      position: relative;
+      flex: 1;
+      min-height: 400px;
+      overflow: hidden;
+      background: rgb(174, 238, 238);
+      border-radius: 12px;
+      isolation: isolate;
+    }
+
+    #ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 100px;
+      background: rgb(74, 163, 41);
+      border-top: 5px solid #5bba3b;
+    }
+
+    #mario {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+      left: 50%;
+      bottom: 100px;
+      transform: translateX(-50%);
+      image-rendering: pixelated;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #718087;
+    }
+
+    .keys {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 27px;
+      height: 26px;
+      padding: 0 7px;
+      background: white;
+      border: 1px solid #d6e0e3;
+      border-radius: 5px;
+      box-shadow: 0 2px 0 #d6e0e3;
+      color: #35474e;
+      font-size: 12px;
+    }
+
+    button {
+      border: 1px solid #d6e0e3;
+      border-radius: 6px;
+      padding: 7px 12px;
+      background: white;
+      color: #35474e;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+    }
+
+    button:hover { background: #f5f9fa; }
+
+    .touch-controls {
+      display: none;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .touch-controls button {
+      width: 54px;
+      height: 44px;
+      font-size: 18px;
+      touch-action: none;
+    }
+
+    @media (pointer: coarse) {
+      .touch-controls { display: flex; }
+      #app { padding: 12px; }
+    }
+  </style>
+	<link rel="modulepreload" href="/vendor/van.js" />
+	<link rel="modulepreload" href="/vendor/van-x.js" />
+	<link rel="modulepreload" href="/src/runtime.js" />
+	<link rel="modulepreload" href="/src/router.js" />
+</head>
+
+<body>
+
+<div id="app"></div>
+
+<script type="module">
+
+import van from 'vanjs-core'
+import * as vanX from 'vanjs-ext'
+import { createRuntime } from 'runtime'
+
+const { div, img, button, kbd, header, h1, p, a } = van.tags
+
+const getSpriteUrl = (y, vx, dir) => {
+	const animation = y > 0
+		? 'jump'
+		: vx !== 0
+			? 'walk'
+			: 'stand'
+
+	return `https://elm-lang.org/images/mario/${animation}/${dir}.gif`
+}
+
+const View = (state, on) => {
+	const mario = img({
+		id: 'mario',
+		alt: 'Mario',
+		draggable: false,
+		src: () => getSpriteUrl(state.y, state.vx, state.dir),
+		style: () => `
+			left: calc(50% + ${state.x}px);
+			bottom: ${91 + state.y}px;
+		`,
+	})
+
+	const status = div(
+		{ class: 'status' },
+		() => `X: ${Math.round(state.x)}  Y: ${Math.round(state.y)}`,
+	)
+
+	const reset = button(
+		{ ...on('click', () => ['game/reset']) },
+		'Reset',
+	)
+
+	const game = div(
+		{ id: 'game' },
+		div({ id: 'ground' }),
+		mario,
+	)
+
+	const instructions = div(
+		{ class: 'hint' },
+		div(
+			{ class: 'keys' },
+			'Move',
+			kbd('←'),
+			kbd('→'),
+			'Jump',
+			kbd('↑'),
+		),
+		'Hold an arrow key to move',
+	)
+
+	return div(
+		header(
+			div(
+				h1('Italian Jumper'),
+				p(
+					{ class: 'subtitle' },
+					'Ported from ',
+					a({ href: "https://elm-lang.org/examples/mario" }, 'Elm Mario')
+				),
+			),
+			div(
+				{ style: 'display:flex;align-items:center;gap:12px' },
+				status,
+				reset,
+			),
+		),
+		game,
+		instructions,
+	)
+}
+
+export function createMarioApp(mount) {
+	const state = vanX.reactive({
+		x: 0,
+		y: 0,
+		vx: 0,
+		vy: 0,
+
+		dir: 'right',
+
+		left: false,
+		right: false,
+		up: false,
+	})
+
+	const transitions = {
+
+		'game/keyChanged': (s, { key, pressed }) => s[key] = pressed,
+
+		'game/tick': s => {
+			const dt = 1.666
+			const vx = (s.right ? 1 : 0) - (s.left ? 1 : 0)
+			const vy = s.y === 0 ? (s.up ? 5 : 0) : s.vy - dt / 8
+			s.x += dt * vx
+			s.y = Math.max(0, s.y + dt * vy)
+			s.vx = vx
+			s.vy = s.y === 0 ? 0 : vy
+			if (vx !== 0) s.dir = vx < 0 ? 'left' : 'right'
+		},
+
+		'game/reset': s => {
+			s.x = 0
+			s.y = 0
+			s.vx = 0
+			s.vy = 0
+
+			s.dir = 'right'
+
+			s.left = false
+			s.right = false
+			s.up = false
+		},
+
+	}
+
+	// SUBSCRIPTIONS
+
+	const keyMap = {
+		ArrowLeft: 'left',
+		ArrowRight: 'right',
+		ArrowUp: 'up',
+	}
+
+	const subscriptions = (_, dispatch) => ({
+
+		keyboard: () => {
+			const handleKey = pressed => event => {
+				const key = keyMap[event.key]
+				if (!key) return
+
+				event.preventDefault()
+				dispatch(['game/keyChanged', { key, pressed }])
+			}
+
+			const handleKeyDown = handleKey(true)
+			const handleKeyUp = handleKey(false)
+
+			window.addEventListener('keydown', handleKeyDown)
+			window.addEventListener('keyup', handleKeyUp)
+
+			return () => {
+				window.removeEventListener('keydown', handleKeyDown)
+				window.removeEventListener('keyup', handleKeyUp)
+			}
+		},
+
+		animation: () => {
+			let frameId
+
+			const tick = () => {
+				dispatch(['game/tick'])
+				frameId = requestAnimationFrame(tick)
+			}
+
+			frameId = requestAnimationFrame(tick)
+
+			return () => cancelAnimationFrame(frameId)
+		},
+
+	})
+
+	const { dispatch, on } = createRuntime({
+		state,
+		transitions,
+		subscriptions,
+	})
+
+	van.add(mount, View(state, on))
+
+	return { state, dispatch }
+}
+
+createMarioApp(document.getElementById('app'))
+
+</script>
+</body>
+
+</html>
