@@ -5,6 +5,7 @@ export function createRuntime({
 	transitions = {},
 	effects = {},
 	subscriptions = () => ({}),
+	debug = true,
 }) {
 	function dispatch(action) {
 		const [type, payload] = action
@@ -12,19 +13,19 @@ export function createRuntime({
 		if (Object.hasOwn(transitions, type)) {
 			let result
 			try {
-				console.log('[Transition]', type, payload ?? '')
+				if (debug) console.log('[Transition]', type, payload ?? '')
 				result = transitions[type](state, payload)
 			} catch (error) {
-				console.error(`[Transition] "${type}"`, error)
+				console.error(`[Transition] "${type}" failed:`, error)
 				return
 			}
 			return result
 		}
 
 		if (Object.hasOwn(effects, type)) {
-			console.log('[Effect]', type, payload ?? '')
+			if (debug) console.log('[Effect]', type, payload ?? '')
 			return (async () => effects[type](payload, dispatch))()
-				.catch(error => console.error(`[Dispatch] Effect "${type}":`, error))
+				.catch(error => console.error(`[Dispatch] Effect "${type}" failed:`, error))
 		}
 
 		console.warn(`[Dispatch] Unknown action: ${type}`)
@@ -48,7 +49,7 @@ export function createRuntime({
 				try {
 					stop?.()
 				} catch (error) {
-					console.error(`[Subscription] "${key}" cleanup`, error)
+					console.error(`[Subscription] "${key}" cleanup failed:`, error)
 				}
 				active.delete(key)
 			}
@@ -60,7 +61,7 @@ export function createRuntime({
 					active.set(key, start())
 				} catch (error) {
 					active.set(key, () => { })
-					console.error(`[Subscription] "${key}" start`, error)
+					console.error(`[Subscription] "${key}" start failed:`, error)
 				}
 			}
 		}

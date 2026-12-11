@@ -56,7 +56,6 @@ export function createSyncApp(mount) {
 		'todo/add': (s, { text }) => {
 			s.todos.push({ id: s.nextId++, text: String(text ?? '').trim() })
 			s.draft = ''
-			return true
 		},
 
 		'todo/remove': (s, { id }) => {
