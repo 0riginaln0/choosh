@@ -6,9 +6,8 @@
 
 The worst way to build single-page applications.
 
-- centralized state transitions
-- explicit asynchronous effects & subscriptions
-- direct DOM updates (thanks to [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js))
+- Centralized, state-machine-like state transitions
+- Direct DOM updates (powered to [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js))
 - 16.1 kB of raw JS.
 
 ## Check it out
@@ -21,3 +20,19 @@ To run locally:
 cd choosh
 python3 server.py
 ```
+
+## Vocabulary
+
+*facts* - what happened.
+
+*requests* - what to do.
+
+*State* - Reactive store of data and derived values. Single source of truth.
+
+*Events* - `[type, payload]` tuples passed to `dispatch`.
+
+*Transitions* - Synchronous `(state, payload)` handlers facts. Update *state*.
+
+*Commands* - Asynchronous `(payload, dispatch)` handlers for requests. Perform side effects. Dispatch *events* as they progress.
+
+*Subscriptions* - Too hard to explain. Check examples.

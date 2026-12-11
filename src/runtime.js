@@ -3,7 +3,7 @@ import van from 'vanjs-core'
 export function createRuntime({
 	state,
 	transitions = {},
-	effects = {},
+	commands = {},
 	subscriptions = () => ({}),
 	debug = true,
 }) {
@@ -22,10 +22,10 @@ export function createRuntime({
 			return result
 		}
 
-		if (Object.hasOwn(effects, type)) {
-			if (debug) console.log('[Effect]', type, payload ?? '')
-			return (async () => effects[type](payload, dispatch))()
-				.catch(error => console.error(`[Dispatch] Effect "${type}" failed:`, error))
+		if (Object.hasOwn(commands, type)) {
+			if (debug) console.log('[Command]', type, payload ?? '')
+			return (async () => commands[type](payload, dispatch))()
+				.catch(error => console.error(`[Dispatch] Command "${type}" failed:`, error))
 		}
 
 		console.warn(`[Dispatch] Unknown action: ${type}`)

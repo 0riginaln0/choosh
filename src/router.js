@@ -77,7 +77,7 @@ export function createRouter({ stateKey = 'url', prefix = 'route' } = {}) {
 			[changedEvent]: (s, url) => (s[stateKey] = url),
 		},
 
-		effects: {
+		commands: {
 			[navigateEvent]: (path, dispatch) => {
 				if (path === location.pathname + location.search) return
 				history.pushState(null, '', path)
