@@ -31,6 +31,10 @@ const EXAMPLES = {
       mountTo('sync-app', createSyncApp)
       mountTo('async-app', createAsyncApp)
     }
+  },
+  mario: {
+    label: 'Mario',
+    href: '/italian_jumper.html'
   }
 }
 
@@ -44,10 +48,10 @@ Object.assign(nav.style, {
   padding: '10px 16px',
 })
 
-Object.entries(EXAMPLES).forEach(([key, { label }]) => {
+Object.entries(EXAMPLES).forEach(([key, { label, href }]) => {
   const link = document.createElement('a')
   link.textContent = label
-  link.href = `/?example=${key}`
+  link.href = href || `/?example=${key}`
   Object.assign(link.style, {
     padding: '6px 12px',
     borderRadius: '4px',
