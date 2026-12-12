@@ -1,6 +1,6 @@
 # Choosh
 
-> **Pronunciation:** `/tʃuːʂ/` (rhymes with *whoosh*, from Russian «чушь» - *"nonsense"*).
+> **Pronunciation:** `/tʃuːʂ/` (rhymes with *whoosh*, from Russian *чушь* - *"nonsense"*).
 > 
 > [Hear the pronunciation 🔊](resources/choosh_pronunciation.wav)
 
