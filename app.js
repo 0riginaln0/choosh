@@ -1,58 +1,62 @@
 //// Examples are ordered from simplest to most complex.
 
+import { createHelloApp } from "./examples/html/hello_app_factory.js"
+createHelloApp(document.body)
 
-// import { createButtonsApp } from "./examples/buttons_app_factory.js"
+// import { createGroceriesApp } from "./examples/html/groceries_app_factory.js"
+// createGroceriesApp(document.body)
+
+// import { createShapesApp } from "./examples/html/shapes_app_factory.js"
+// createShapesApp(document.body)
+
+// import { createButtonsApp } from "./examples/user_input/buttons_app_factory.js"
 // createButtonsApp(document.body)
 
-
-// import { createNumbersApp } from "./examples/numbers_app_factory.js"
+// import { createNumbersApp } from "./examples/random/numbers_app_factory.js"
 // createNumbersApp(document.body)
 
-
-// import { createCardsApp } from "./examples/cards_app_factory.js"
+// import { createCardsApp } from "./examples/random/cards_app_factory.js"
 // createCardsApp(document.body)
 
-
-// import { createPositionsApp } from "./examples/positions_app_factory.js"
+// import { createPositionsApp } from "./examples/random/positions_app_factory.js"
 // createPositionsApp(document.body)
 
-
-// import { createFormsApp } from "./examples/forms_app_factory.js"
+// import { createFormsApp } from "./examples/user_input/forms_app_factory.js"
 // createFormsApp(document.body)
 
-
-// import { createTextFieldsApp } from "./examples/text_fields_app_factory.js"
+// import { createTextFieldsApp } from "./examples/user_input/text_fields_app_factory.js"
 // createTextFieldsApp(document.body)
 
 
 // import { createSyncApp } from "./examples/sync_app_factory.js"
 // createSyncApp(document.body)
 
-
-// import { createTimeApp } from "./examples/time_app_factory.js"
+// import { createTimeApp } from "./examples/time/time_app_factory.js"
 // createTimeApp(document.body)
 
-
-// import { createClockApp } from "./examples/clock_app_factory.js"
+// import { createClockApp } from "./examples/time/clock_app_factory.js"
 // createClockApp(document.body)
-
 
 // import { createSubscriptionsApp } from "./examples/subscriptions_app_factory.js"
 // createSubscriptionsApp(document.body)
 
-
-// import { createBookApp } from "./examples/book_app_factory.js"
+// import { createBookApp } from "./examples/http/book_app_factory.js"
 // createBookApp(document.body)
 
-
-// import { createQuotesApp } from "./examples/quotes_app_factory.js"
+// import { createQuotesApp } from "./examples/http/quotes_app_factory.js"
 // createQuotesApp(document.body)
 
-
-import { createAsyncApp } from "./examples/async_app_factory.js"
-createAsyncApp(document.body)
-
+// import { createAsyncApp } from "./examples/async_app_factory.js"
+// createAsyncApp(document.body)
 
 // import { createRoutingApp } from "./examples/routing_app_factory.js"
 // createRoutingApp(document.body)
 
+// import { createFileUploadApp } from "./examples/files/upload_app_factory.js"
+// createFileUploadApp(document.body)
+
+// import { createDragAndDropApp } from "./examples/files/drag_and_drop_app_factory.js"
+// createDragAndDropApp(document.body)
+
+// import { createImagePreviewsApp } from "./examples/files/image_previews_app_factory.js"
+// createImagePreviewsApp(document.body)
