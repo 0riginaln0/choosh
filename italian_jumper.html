@@ -191,7 +191,7 @@ const transitions = {
 	'game/tick': s => {
 		const dt = 1.666
 		const vx = (s.right ? 1 : 0) - (s.left ? 1 : 0)
-		const vy = s.y === 0 ? (s.up ? 5 : 0) : s.vy - dt / 8
+		const vy = s.y === 0 ? (s.up ? 6.2 : 0) : s.vy - dt / 8
 		s.x += dt * vx
 		s.y = Math.max(0, s.y + dt * vy)
 		s.vx = vx
@@ -333,6 +333,7 @@ export function createMarioApp(mount) {
 		state,
 		transitions,
 		subscriptions,
+		lifecycleRoot: mount,
 	})
 	van.add(mount, View(state, on))
 	return { state, dispatch }

@@ -1,4 +1,3 @@
-
 import van from 'vanjs-core'
 import * as vanX from 'vanjs-ext'
 import { createRuntime } from 'runtime'

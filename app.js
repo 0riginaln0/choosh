@@ -1,7 +1,7 @@
 //// Examples are ordered from simplest to most complex.
 
-// import { createHelloApp } from "./examples/html/hello_app_factory.js"
-// createHelloApp(document.body)
+import { createHelloApp } from "./examples/html/hello_app_factory.js"
+createHelloApp(document.body)
 
 // import { createGroceriesApp } from "./examples/html/groceries_app_factory.js"
 // createGroceriesApp(document.body)
@@ -51,8 +51,8 @@
 // import { createImagePreviewsApp } from "./examples/files/image_previews_app_factory.js"
 // createImagePreviewsApp(document.body)
 
-import { createDragAndDropApp } from "./examples/files/drag_and_drop_app_factory.js"
-createDragAndDropApp(document.body)
+// import { createDragAndDropApp } from "./examples/files/drag_and_drop_app_factory.js"
+// createDragAndDropApp(document.body)
 
 // import { createAsyncApp } from "./examples/async_app_factory.js"
 // createAsyncApp(document.body)

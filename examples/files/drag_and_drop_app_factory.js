@@ -87,7 +87,6 @@ export function createDragAndDropApp(mount) {
 		state,
 		transitions,
 		commands,
-		lifecycleRoot: mount,
 	})
 	van.add(mount, View(state, on))
 	return { state, dispatch, dispose }
