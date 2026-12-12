@@ -172,6 +172,89 @@ import { createRuntime } from 'runtime'
 
 const { div, img, button, kbd, header, h1, p, a } = van.tags
 
+const init = () => vanX.reactive({
+	x: 0,
+	y: 0,
+	vx: 0,
+	vy: 0,
+
+	dir: 'right',
+
+	left: false,
+	right: false,
+	up: false,
+})
+
+const transitions = {
+	'game/keyChanged': (s, { key, pressed }) => s[key] = pressed,
+
+	'game/tick': s => {
+		const dt = 1.666
+		const vx = (s.right ? 1 : 0) - (s.left ? 1 : 0)
+		const vy = s.y === 0 ? (s.up ? 5 : 0) : s.vy - dt / 8
+		s.x += dt * vx
+		s.y = Math.max(0, s.y + dt * vy)
+		s.vx = vx
+		s.vy = s.y === 0 ? 0 : vy
+		if (vx !== 0) s.dir = vx < 0 ? 'left' : 'right'
+	},
+
+	'game/reset': s => {
+		s.x = 0
+		s.y = 0
+		s.vx = 0
+		s.vy = 0
+
+		s.dir = 'right'
+
+		s.left = false
+		s.right = false
+		s.up = false
+	},
+}
+
+const keyMap = {
+	ArrowLeft: 'left',
+	ArrowRight: 'right',
+	ArrowUp: 'up',
+}
+
+const subscriptions = (_, dispatch) => ({
+	keyboard: () => {
+		const handleKey = pressed => event => {
+			const key = keyMap[event.key]
+			if (!key) return
+
+			event.preventDefault()
+			dispatch(['game/keyChanged', { key, pressed }])
+		}
+
+		const handleKeyDown = handleKey(true)
+		const handleKeyUp = handleKey(false)
+
+		window.addEventListener('keydown', handleKeyDown)
+		window.addEventListener('keyup', handleKeyUp)
+
+		return () => {
+			window.removeEventListener('keydown', handleKeyDown)
+			window.removeEventListener('keyup', handleKeyUp)
+		}
+	},
+
+	animation: () => {
+		let frameId
+
+		const tick = () => {
+			dispatch(['game/tick'])
+			frameId = requestAnimationFrame(tick)
+		}
+
+		frameId = requestAnimationFrame(tick)
+
+		return () => cancelAnimationFrame(frameId)
+	},
+})
+
 const getSpriteUrl = (y, vx, dir) => {
 	const animation = y > 0
 		? 'jump'
@@ -245,103 +328,13 @@ const View = (state, on) => {
 }
 
 export function createMarioApp(mount) {
-	const state = vanX.reactive({
-		x: 0,
-		y: 0,
-		vx: 0,
-		vy: 0,
-
-		dir: 'right',
-
-		left: false,
-		right: false,
-		up: false,
-	})
-
-	const transitions = {
-
-		'game/keyChanged': (s, { key, pressed }) => s[key] = pressed,
-
-		'game/tick': s => {
-			const dt = 1.666
-			const vx = (s.right ? 1 : 0) - (s.left ? 1 : 0)
-			const vy = s.y === 0 ? (s.up ? 5 : 0) : s.vy - dt / 8
-			s.x += dt * vx
-			s.y = Math.max(0, s.y + dt * vy)
-			s.vx = vx
-			s.vy = s.y === 0 ? 0 : vy
-			if (vx !== 0) s.dir = vx < 0 ? 'left' : 'right'
-		},
-
-		'game/reset': s => {
-			s.x = 0
-			s.y = 0
-			s.vx = 0
-			s.vy = 0
-
-			s.dir = 'right'
-
-			s.left = false
-			s.right = false
-			s.up = false
-		},
-
-	}
-
-	// SUBSCRIPTIONS
-
-	const keyMap = {
-		ArrowLeft: 'left',
-		ArrowRight: 'right',
-		ArrowUp: 'up',
-	}
-
-	const subscriptions = (_, dispatch) => ({
-
-		keyboard: () => {
-			const handleKey = pressed => event => {
-				const key = keyMap[event.key]
-				if (!key) return
-
-				event.preventDefault()
-				dispatch(['game/keyChanged', { key, pressed }])
-			}
-
-			const handleKeyDown = handleKey(true)
-			const handleKeyUp = handleKey(false)
-
-			window.addEventListener('keydown', handleKeyDown)
-			window.addEventListener('keyup', handleKeyUp)
-
-			return () => {
-				window.removeEventListener('keydown', handleKeyDown)
-				window.removeEventListener('keyup', handleKeyUp)
-			}
-		},
-
-		animation: () => {
-			let frameId
-
-			const tick = () => {
-				dispatch(['game/tick'])
-				frameId = requestAnimationFrame(tick)
-			}
-
-			frameId = requestAnimationFrame(tick)
-
-			return () => cancelAnimationFrame(frameId)
-		},
-
-	})
-
+	const state = init()
 	const { dispatch, on } = createRuntime({
 		state,
 		transitions,
 		subscriptions,
 	})
-
 	van.add(mount, View(state, on))
-
 	return { state, dispatch }
 }
 

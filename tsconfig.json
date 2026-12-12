@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "checkJs": false,
+    "allowJs": true,
+    "noEmit": true,
+    "strict": false,
+    "paths": {
+      "vanjs-core": ["./vendor/van.d.ts"],
+      "vanjs-ext": ["./vendor/van-x.d.ts"],
+      "runtime": ["./src/runtime.js"],
+      "router": ["./src/router.js"]
+    }
+  },
+  "include": [
+    "app.js",
+    "src/**/*.js",
+    "examples/**/*.js",
+    "vendor/**/*.d.ts"
+  ],
+  "exclude": [
+    "vendor/*.js"
+  ]
+}

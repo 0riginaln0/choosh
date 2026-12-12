@@ -4,7 +4,7 @@ export function createRuntime({
 	state,
 	transitions = {},
 	commands = {},
-	subscriptions = () => ({}),
+	subscriptions = (_state, _dispatch) => ({}),
 	debug = true,
 }) {
 	function dispatch(event) {

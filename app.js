@@ -1,8 +1,8 @@
 //// Examples are ordered from simplest to most complex.
 
 
-import { createButtonsApp } from "./examples/buttons_app_factory.js"
-createButtonsApp(document.body)
+// import { createButtonsApp } from "./examples/buttons_app_factory.js"
+// createButtonsApp(document.body)
 
 
 // import { createNumbersApp } from "./examples/numbers_app_factory.js"
@@ -49,8 +49,8 @@ createButtonsApp(document.body)
 // createQuotesApp(document.body)
 
 
-// import { createAsyncApp } from "./examples/async_app_factory.js"
-// createAsyncApp(document.body)
+import { createAsyncApp } from "./examples/async_app_factory.js"
+createAsyncApp(document.body)
 
 
 // import { createRoutingApp } from "./examples/routing_app_factory.js"

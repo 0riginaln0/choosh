@@ -35,7 +35,7 @@ const commands = {
 				'https://elm-lang.org/api/random-quotes'
 			)
 
-			if (!response.ok) throw new Error(response.status)
+			if (!response.ok) throw new Error(response.status.toString())
 
 			const quote = decodeQuote(await response.json())
 

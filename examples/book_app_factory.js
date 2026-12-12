@@ -35,7 +35,7 @@ const commands = {
 				'https://raw.githubusercontent.com/mmcky/nyu-econ-370/refs/heads/master/notebooks/data/book-war-and-peace.txt'
 			)
 
-			if (!response.ok) throw new Error(response.status)
+			if (!response.ok) throw new Error(response.status.toString())
 
 			dispatch(['book/fetchSucceeded', await response.text()])
 		} catch (error) {
