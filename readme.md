@@ -7,7 +7,7 @@
 The worst way to build single-page applications.
 
 - Predictable, event-driven state updates.
-- Direct DOM mutations (powered by [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js)).
+- Direct DOM mutations powered by [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js).
 - 16.7 kB of raw JS.
 
 ## Check it out
