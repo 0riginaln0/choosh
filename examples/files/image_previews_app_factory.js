@@ -6,135 +6,119 @@ import { createRuntime } from 'runtime'
 const { div, button, span, img } = van.tags
 
 const init = () => vanX.reactive({
-  hover: false,
-  dragDepth: 0,
-  previews: [],
+	previews: [],
 })
 
-
 const transitions = {
-  'dnd/dragEnter': s => {
-    s.dragDepth++
-    s.hover = true
-  },
-
-  'dnd/dragLeave': s => {
-    s.dragDepth = Math.max(0, s.dragDepth - 1)
-    s.hover = s.dragDepth > 0
-  },
-
-  'dnd/dragReset': s => {
-    s.dragDepth = 0
-    s.hover = false
-  },
-
-  'dnd/gotFiles': (s, urls) => {
-    vanX.replace(s.previews, urls)
-    s.dragDepth = 0
-    s.hover = false
-  },
+	'dnd/gotFiles': (s, urls) => vanX.replace(s.previews, urls)
 }
 
 const commands = {
-  'dnd/pick': (_, dispatch) => {
-    const input = document.createElement('input')
-    input.type = 'file'
-    input.accept = 'image/*'
-    input.multiple = true
+	'dnd/pick': (_, dispatch) => {
+		const input = document.createElement('input')
+		input.type = 'file'
+		input.accept = 'image/*'
+		input.multiple = true
 
-    input.onchange = () => {
-      dispatch(['dnd/readFiles', [...(input.files ?? [])]])
-    }
+		input.onchange = () => {
+			if (input.files?.length) dispatch(['dnd/readFiles', [...input.files]])
+		}
 
-    input.click()
-  },
+		input.click()
+	},
 
-  'dnd/readFiles': async (files, dispatch) => {
-    dispatch(['dnd/dragReset'])
+	'dnd/readFiles': async (files, dispatch) => {
+		const images = [...(files ?? [])].filter(
+			file => file.type.startsWith('image/')
+		)
 
-    const images = (files ?? []).filter(
-      file => file.type.startsWith('image/')
-    )
+		if (!images.length) return
 
-    if (!images.length) return
-
-    const urls = await Promise.all(images.map(fileToUrl))
-    dispatch(['dnd/gotFiles', urls])
-  },
+		const urls = await Promise.all(images.map(fileToUrl))
+		dispatch(['dnd/gotFiles', urls])
+	},
 }
 
 const fileToUrl = file => new Promise((resolve, reject) => {
-  const reader = new FileReader()
-  reader.onload = () => resolve(reader.result)
-  reader.onerror = () => reject(reader.error)
-  reader.readAsDataURL(file)
+	const reader = new FileReader()
+	reader.onload = () => resolve(reader.result)
+	reader.onerror = () => reject(reader.error)
+	reader.readAsDataURL(file)
 })
 
-const preventDefault = fn => event => {
-  event.preventDefault()
-  return fn(event)
+const preventDefaultAnd = fn => event => {
+	event.preventDefault()
+	return fn(event)
 }
 
 const formatModel = state =>
-  `{ previews = ${state.previews.length}, hover = ${state.hover}, dragDepth = ${state.dragDepth} }`
+	`{ previews = ${state.previews.length} }`
 
 const PreviewList = state =>
-  vanX.list(
-    div({
-      style: 'display:flex; flex-direction:row; flex-wrap:wrap; gap:8px;',
-    }),
-    state.previews,
-    url => img({
-      src: () => url.val,
-      style: 'width:60px; height:60px; object-fit:contain;',
-    })
-  )
+	vanX.list(
+		div({
+			style: 'display:flex; flex-direction:row; flex-wrap:wrap; gap:8px;',
+		}),
+		state.previews,
+		url => img({
+			src: () => url.val,
+			style: 'width:60px; height:60px; object-fit:contain;',
+		})
+	)
 
-const View = (state, on) =>
-  div(
-    {
-      style: () => `
-        border: 6px dashed ${state.hover ? 'purple' : '#ccc'};
-        border-radius: 20px;
-        width: 480px;
-        margin: 100px auto;
-        padding: 24px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-      `,
+const View = (state, on) => {
+	let dragDepth = 0
+	const hover = van.state(false)
 
-      ...on('dragenter', preventDefault(() => ['dnd/dragEnter'])),
+	return div(
+		{
+			style: () => `
+				border: 6px dashed ${hover.val ? 'purple' : '#ccc'};
+				border-radius: 20px;
+				width: 480px;
+				margin: 100px auto;
+				padding: 24px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 12px;
+			`,
 
-      ...on('dragover', (e) => e.preventDefault()),
+			...on('dragenter', preventDefaultAnd(() => {
+				if (++dragDepth === 1) hover.val = true
+			})),
 
-      ...on('dragleave', preventDefault(() => ['dnd/dragLeave'])),
+			...on('dragover', (e) => e.preventDefault()),
 
-      ...on('drop', preventDefault(e => ['dnd/readFiles', [...(e.dataTransfer?.files ?? [])],
-      ])),
-    },
+			...on('dragleave', preventDefaultAnd(() => {
+				if (dragDepth > 0 && --dragDepth === 0) hover.val = false
+			})),
 
-    button({ ...on('click', ['dnd/pick']) }, 'Upload Images'),
+			...on('drop', preventDefaultAnd((e) => {
+				dragDepth = 0
+				hover.val = false
+				return ['dnd/readFiles', [...(e.dataTransfer?.files ?? [])]]
+			})),
+		},
 
-    PreviewList(state),
+		button({ ...on('click', ['dnd/pick']) }, 'Upload Images'),
 
-    span(
-      { style: 'color:#aaa; font-size:12px;' },
-      () => formatModel(state)
-    ),
-  )
+		PreviewList(state),
+
+		span(
+			{ style: 'color:#aaa; font-size:12px;' },
+			() => formatModel(state)
+		),
+	)
+}
 
 export function createImagePreviewsApp(mount) {
-  const state = init()
-
-  const { dispatch, on } = createRuntime({
-    state,
-    transitions,
-    commands,
-  })
-
-  van.add(mount, View(state, on))
-
-  return { state, dispatch }
+	const state = init()
+	const { dispatch, on } = createRuntime({
+		state,
+		transitions,
+		commands,
+	})
+	van.add(mount, View(state, on))
+	return { state, dispatch }
 }

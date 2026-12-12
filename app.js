@@ -27,7 +27,6 @@
 // import { createTextFieldsApp } from "./examples/user_input/text_fields_app_factory.js"
 // createTextFieldsApp(document.body)
 
-
 // import { createSyncApp } from "./examples/sync_app_factory.js"
 // createSyncApp(document.body)
 
@@ -46,20 +45,17 @@
 // import { createQuotesApp } from "./examples/http/quotes_app_factory.js"
 // createQuotesApp(document.body)
 
+// import { createImagePreviewsApp } from "./examples/files/image_previews_app_factory.js"
+// createImagePreviewsApp(document.body)
+
+// import { createFileUploadApp } from "./examples/files/upload_app_factory.js"
+// createFileUploadApp(document.body)
+
+import { createDragAndDropApp } from "./examples/files/drag_and_drop_app_factory.js"
+createDragAndDropApp(document.body)
+
 // import { createAsyncApp } from "./examples/async_app_factory.js"
 // createAsyncApp(document.body)
 
 // import { createRoutingApp } from "./examples/routing_app_factory.js"
 // createRoutingApp(document.body)
-
-// import { createFileUploadApp } from "./examples/files/upload_app_factory.js"
-// createFileUploadApp(document.body)
-
-// import { createDragAndDropApp } from "./examples/files/drag_and_drop_app_factory.js"
-// createDragAndDropApp(document.body)
-
-// import { createImagePreviewsApp } from "./examples/files/image_previews_app_factory.js"
-// createImagePreviewsApp(document.body)
-
-import { createImagePreviewsApp } from "./examples/files/image_previews_app_factory.js"
-createImagePreviewsApp(document.body)
