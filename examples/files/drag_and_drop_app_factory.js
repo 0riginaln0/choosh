@@ -83,11 +83,12 @@ const View = (state, on) => {
 
 export function createDragAndDropApp(mount) {
 	const state = init()
-	const { dispatch, on } = createRuntime({
+	const { dispatch, on, dispose } = createRuntime({
 		state,
 		transitions,
 		commands,
+		lifecycleRoot: mount,
 	})
 	van.add(mount, View(state, on))
-	return { state, dispatch }
+	return { state, dispatch, dispose }
 }

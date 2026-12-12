@@ -4,17 +4,18 @@
 > 
 > [Hear the pronunciation 🔊](resources/choosh_pronunciation.wav)
 
-The worst way to build single-page applications.
+The worst way to build web applications.
 
 - Pragmatic state ownership
 	- centralized when complex
 	- local when contextual
-- Direct DOM mutations powered by [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js).
+- Composable runtime for SPAs, widgets, and Web Components.
+- Reactive UI with direct DOM updates powered by [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js).
 - 16.7 kB of raw JS.
 
 ## Check it out
 
-Hosted on [netlify](https://reliable-concha-8b73bc.netlify.app/).
+Hosted on [Netlify](https://reliable-concha-8b73bc.netlify.app/).
 
 To run locally:
 
@@ -35,11 +36,15 @@ python3 server.py
 
 **Command** - Asynchronous `(payload, dispatch)` handler. Performs side effects. Dispatches *Events* as it progresses.
 
-**Subscription** - Reactive `(state, dispatch)` setup that reads *State* to hook up or unhook background listeners and dispatches *Events* as they fire.
+**Subscription** - Reactive `(state, dispatch)` setup. Reads *State* to hook up or unhook background listeners and dispatches *Events* as they fire.
+
+**Runtime** - Isolated application instance. Coordinates *transitions*, *commands*, and *subscriptions*.
+
+**`dispose()`** - Stops active subscriptions and releases a *Runtime's* resources.
 
 ## TODO:
 
 - [ ] Testing story
-- [ ] Event inspection, beyond `console.log()`
+- [ ] Runtime inspection, beyond `console.log()`
 - [ ] Time-travel debugger
 - [ ] Formal verification

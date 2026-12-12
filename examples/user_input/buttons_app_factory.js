@@ -8,6 +8,11 @@ const init = () => vanX.reactive({
 	counter: 0
 })
 
+const transitions = {
+	'counter/increment': (s) => (s.counter++),
+	'counter/decrement': (s) => (s.counter--),
+}
+
 const View = (s, on) =>
 	div(
 		button({ ...on('click', ["counter/decrement"]) }, "-"),
@@ -17,10 +22,6 @@ const View = (s, on) =>
 
 export function createButtonsApp(mount) {
 	const state = init()
-	const transitions = {
-		'counter/increment': (s) => (s.counter++),
-		'counter/decrement': (s) => (s.counter--),
-	}
 	const { dispatch, on } = createRuntime({
 		state,
 		transitions,

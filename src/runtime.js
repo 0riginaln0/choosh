@@ -4,22 +4,26 @@ export function createRuntime({
 	state,
 	transitions = {},
 	commands = {},
-	subscriptions = (_state, _dispatch) => ({}),
+	subscriptions = null,
+	lifecycleRoot,
 	debug = true,
 }) {
+	let disposed = false
+	const activeSubscriptions = new Map()
+
 	function dispatch(event) {
+		if (disposed) return
+
 		const [type, payload] = event
 
 		if (Object.hasOwn(transitions, type)) {
-			let result
 			try {
 				if (debug) console.log('[Transition]', type, payload ?? '')
-				result = transitions[type](state, payload)
+				return transitions[type](state, payload)
 			} catch (error) {
 				console.error(`[Transition] "${type}" failed:`, error)
 				return
 			}
-			return result
 		}
 
 		if (Object.hasOwn(commands, type)) {
@@ -33,39 +37,80 @@ export function createRuntime({
 
 	const on = (domEventName, handlerOrEvent) => ({
 		['on' + domEventName]: (domEvent) => {
-			const event = typeof handlerOrEvent === 'function' ? handlerOrEvent(domEvent) : handlerOrEvent
-			if (event == null) return
-			dispatch(event)
+			const event = typeof handlerOrEvent === 'function'
+				? handlerOrEvent(domEvent)
+				: handlerOrEvent
+			if (event != null) dispatch(event)
 		},
 	})
 
-	const activeSubscriptions = new Map()
+	function stopSubscription(key, stop) {
+		try {
+			stop?.()
+		} catch (error) {
+			console.error(`[Subscription] "${key} cleanup failed:`, error)
+		}
+	}
 
-	van.derive(() => {
-		const next = subscriptions(state, dispatch)
+	function stopAllSubscriptions() {
+		for (const [key, stop] of activeSubscriptions) {
+			activeSubscriptions.delete(key)
+			stopSubscription(key, stop)
+		}
+	}
+
+	function syncSubscriptions() {
+		if (disposed) return
+
+		const next = subscriptions(state, dispatch) ?? {}
 
 		for (const [key, stop] of activeSubscriptions) {
 			if (!next[key]) {
-				try {
-					stop?.()
-				} catch (error) {
-					console.error(`[Subscription] "${key}" cleanup failed:`, error)
-				}
 				activeSubscriptions.delete(key)
+				stopSubscription(key, stop)
 			}
 		}
 
 		for (const [key, start] of Object.entries(next)) {
-			if (start && !activeSubscriptions.has(key)) {
+			if (typeof start === 'function' && !activeSubscriptions.has(key)) {
 				try {
-					activeSubscriptions.set(key, start())
+					const stop = start()
+					activeSubscriptions.set(
+						key,
+						typeof stop === 'function' ? stop : () => { }
+					)
 				} catch (error) {
 					activeSubscriptions.set(key, () => { })
 					console.error(`[Subscription] "${key}" start failed:`, error)
 				}
 			}
 		}
-	})
+	}
 
-	return { dispatch, on }
+	let scope
+
+	if (subscriptions) {
+		if (!lifecycleRoot?.isConnected) {
+			throw new Error('[Runtime]: lifecycleRoot must be connected when creating a runtime with subscriptions.')
+		}
+
+		scope = document.createElement('span')
+		scope.hidden = true
+		lifecycleRoot.append(scope)
+
+		van.add(scope, () => {
+			van.derive(syncSubscriptions)
+			return ''
+		})
+	}
+
+	function dispose() {
+		if (disposed) return
+
+		disposed = true
+		stopAllSubscriptions()
+		scope?.remove()
+	}
+
+	return { dispatch, on, dispose }
 }

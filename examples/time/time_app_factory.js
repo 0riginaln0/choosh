@@ -33,11 +33,12 @@ const view = state =>
 
 export function createTimeApp(mount) {
 	const state = init()
-	const { dispatch } = createRuntime({
+	const { dispatch, dispose } = createRuntime({
 		state,
 		transitions,
 		subscriptions,
+		lifecycleRoot: mount,
 	})
 	van.add(mount, view(state))
-	return { state, dispatch }
+	return { state, dispatch, dispose }
 }

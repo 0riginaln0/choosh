@@ -127,14 +127,15 @@ export function createRoutingApp(mount) {
 		...router.subscriptions(s, dispatch)
 	})
 
-	const { dispatch, on } = createRuntime({
+	const { dispatch, on, dispose } = createRuntime({
 		state,
 		transitions,
 		commands,
 		subscriptions,
+		lifecycleRoot: mount,
 	})
 
 	van.add(mount, View(state, on))
 
-	return { state, dispatch }
+	return { state, dispatch, dispose }
 }

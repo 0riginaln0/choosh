@@ -45,7 +45,7 @@ export function createFormsApp(mount) {
 	const state = init()
 	const { dispatch, on } = createRuntime({
 		state,
-		transitions
+		transitions,
 	})
 	van.add(mount, View(state, on))
 	return { state, dispatch }

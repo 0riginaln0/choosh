@@ -183,12 +183,13 @@ const View = (s, on) =>
 
 export function createAsyncApp(mount) {
 	const state = init()
-	const { dispatch, on } = createRuntime({
+	const { dispatch, on, dispose } = createRuntime({
 		state,
 		transitions,
 		commands,
+		lifecycleRoot: mount,
 	})
 	van.add(mount, View(state, on))
 	dispatch(['todos/fetch'])
-	return { state, dispatch }
+	return { state, dispatch, dispose }
 }
