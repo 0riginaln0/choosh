@@ -27,7 +27,7 @@ python3 server.py
 
 **Event** - A `[type, payload]` tuple passed to **`dispatch(event)`**.
 
-**`dispatch(event)`** - Routes an **Event** to the matching **Transition** or **Command**.
+**`dispatch(event)`** - Routes an **Event** to its matching **Transition** or **Command**.
 
 **Transition** - Synchronous `(state, payload)` handler. Updates **State**.
 
