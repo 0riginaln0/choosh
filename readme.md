@@ -33,4 +33,4 @@ python3 server.py
 
 **Command** - Asynchronous `(payload, dispatch)` handler. Performs side effects. Dispatches **Events** as it progress.
 
-**Subscriptions** - Too hard to explain. Check examples. Read **State**, Dispatch **Events**.
+**Subscription** - Too hard to explain. Check examples. Reads **State**, Dispatches **Events**.
