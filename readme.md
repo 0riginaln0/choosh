@@ -31,6 +31,6 @@ python3 server.py
 
 **Transition** - Synchronous `(state, payload)` handler. Updates **State**.
 
-**Command** - Asynchronous `(payload, dispatch)` handler. Performs side effects. Dispatches **Events** as it progress.
+**Command** - Asynchronous `(payload, dispatch)` handler. Performs side effects. Dispatches **Events** as it progresses.
 
 **Subscription** - Too hard to explain. Check examples. Reads **State**, Dispatches **Events**.
