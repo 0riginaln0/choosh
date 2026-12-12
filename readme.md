@@ -40,5 +40,4 @@ python3 server.py
 - [ ] Testing story
 - [ ] Event inspection, beyond `console.log()`
 - [ ] Time-travel debugger
-- [ ] Type checking
 - [ ] Formal verification
