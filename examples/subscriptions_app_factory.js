@@ -83,7 +83,7 @@ const View = (state, on) =>
 			max: 3000,
 			step: 250,
 			value: () => state.interval,
-			...on('change', e => ['clock/intervalChanged', { value: e.target.value }]),
+			...on('change', event => ['clock/intervalChanged', { value: event.target.value }]),
 		}),
 
 		p(() => `Interval: ${state.interval} ms`),

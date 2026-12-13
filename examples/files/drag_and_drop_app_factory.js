@@ -28,11 +28,6 @@ const commands = {
 	},
 }
 
-const preventDefaultAnd = fn => event => {
-	event.preventDefault()
-	return fn(event)
-}
-
 const formatModel = state =>
 	`{ files = [${state.files.map(f => `<${f.name}>`).join(',')}] }`
 
@@ -54,23 +49,23 @@ const View = (state, on) => {
 			align-items: center;
 		`,
 
-		ondragenter: e => {
-			e.preventDefault()
+		ondragenter: event => {
+			event.preventDefault()
 			if (++dragDepth === 1) hover.val = true
 		},
 
-		ondragover: e => e.preventDefault(),
+		ondragover: event => event.preventDefault(),
 
-		ondragleave: e => {
-			e.preventDefault()
+		ondragleave: event => {
+			event.preventDefault()
 			if (dragDepth > 0 && --dragDepth === 0) hover.val = false
 		},
 
-		...on('drop', e => {
-			e.preventDefault()
+		...on('drop', event => {
+			event.preventDefault()
 			dragDepth = 0
 			hover.val = false
-			const files = [...(e.dataTransfer?.files ?? [])]
+			const files = [...(event.dataTransfer?.files ?? [])]
 			if (files.length)
 				return ['dnd/gotFiles', files]
 		}),

@@ -61,6 +61,8 @@ const PreviewList = state =>
 	)
 
 const View = (state, on) => {
+	// The drag depth does not relate to application state.
+	// Therefore, keep it local.
 	let dragDepth = 0
 	const hover = van.state(false)
 
@@ -78,23 +80,24 @@ const View = (state, on) => {
 				gap: 12px;
 			`,
 
-			ondragenter: e => {
-				e.preventDefault()
+			ondragenter: event => {
+				event.preventDefault()
 				if (++dragDepth === 1) hover.val = true
 			},
 
-			ondragover: e => e.preventDefault(),
+			ondragover: event => event.preventDefault(),
 
-			ondragleave: e => {
-				e.preventDefault()
+			ondragleave: event => {
+				event.preventDefault()
 				if (dragDepth > 0 && --dragDepth === 0) hover.val = false
 			},
 
-			...on('drop', e => {
-				e.preventDefault()
+			// use `on` helper only when you want the event tuple [type, payload] to be dispatched
+			...on('drop', event => {
+				event.preventDefault()
 				dragDepth = 0
 				hover.val = false
-				return ['dnd/readFiles', [...(e.dataTransfer?.files ?? [])]]
+				return ['dnd/readFiles', [...(event.dataTransfer?.files ?? [])]]
 			}),
 		},
 

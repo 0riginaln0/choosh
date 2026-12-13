@@ -22,7 +22,7 @@ const View = (state, on) =>
 		input({
 			type: 'file',
 			multiple: true,
-			...on('change', e => ['files/selected', [...e.target.files]]),
+			...on('change', event => ['files/selected', [...event.target.files]]),
 		}),
 		div(() => formatFiles(state.files)),
 	)

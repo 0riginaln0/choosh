@@ -21,7 +21,7 @@ const View = (s, on) =>
 		input({
 			placeholder: "Text to reverse",
 			value: () => s.content,
-			...on('input', (e) => ['content/change', e.target.value])
+			...on('input', event => ['content/change', event.target.value])
 		}),
 		div(() => s.reversed)
 	)

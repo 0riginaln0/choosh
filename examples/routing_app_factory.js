@@ -71,23 +71,23 @@ const NotFoundView = () => h2('404 - Not found')
 const Page = (state, on) => routeTree(
 	state.url,
 	(r) =>
-		r.is('', () => HomeView(state.todos, on))
+		r.is('', () => HomeView(state.todos, on)) // /
 		||
-		r.is('about', AboutView)
+		r.is('about', AboutView) // /about
 		||
 		r.on('todos', () =>
-			r.is('', { param: 'status' }, (status) => TodoListView(state.todos, on, status))
+			r.is('', { param: 'status' }, (status) => TodoListView(state.todos, on, status)) // /todos?status='active'
 			||
-			r.is('', () => TodoListView(state.todos, on))
+			r.is('', () => TodoListView(state.todos, on)) // /todos
 			||
 			r.integer((id) => {
 				const index = vanX.raw(state.todos).findIndex((t) => t.id === id)
 				if (index === -1) return NotFoundView()
 				const todo = state.todos[index]
 
-				return r.is('', { param: 'tab' }, (tab) => TodoDetailView(todo, on, tab))
+				return r.is('', { param: 'tab' }, (tab) => TodoDetailView(todo, on, tab)) // /todos/3?tab='comments'
 					||
-					r.is('', () => TodoDetailView(todo, on))
+					r.is('', () => TodoDetailView(todo, on)) // /todos/3
 			})
 		),
 	NotFoundView
