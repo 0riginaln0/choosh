@@ -42,7 +42,7 @@ vim app.js
 ## TODO:
 
 - [x] Router example: [src/router.js](src/router.js)
-- [x] Runtime assertion/validation library: [src/ensure.js](src/ensure.js)
+- [x] Runtime assertion library: [src/assertions.js](src/assertions.js)
 - [ ] Testing story
 - [ ] Application inspection, beyond `console.log()`
 - [ ] Time-travel debugger
