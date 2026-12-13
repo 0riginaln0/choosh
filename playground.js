@@ -421,6 +421,14 @@ const shellCSS = `
 			minmax(0, var(--editor-track));
 		block-size: 100dvh;
 		padding: 8px;
+
+		@media (max-width: 800px) {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows:
+				minmax(0, var(--browser-track))
+				8px
+				minmax(0, var(--editor-track));
+		}
 	}
 
 	.pane {
@@ -461,24 +469,35 @@ const shellCSS = `
 		cursor: col-resize;
 		touch-action: none;
 		background: transparent;
-	}
 
-	.splitter::after {
-		content: "";
-		position: absolute;
-		inset-block-start: 50%;
-		inset-inline-start: 50%;
-		translate: -50% -50%;
-		inline-size: 3px;
-		block-size: 32px;
-		border-radius: 4px;
-		background: currentColor;
-		opacity: 0.35;
-		transition: opacity 200ms ease;
-	}
+		&::after {
+			content: "";
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-start: 50%;
+			translate: -50% -50%;
+			inline-size: 3px;
+			block-size: 32px;
+			border-radius: 4px;
+			background: currentColor;
+			opacity: 0.35;
+			transition: opacity 200ms ease;
+		}
 
-	.splitter:hover::after {
-		opacity: 0.8;
+		&:hover::after {
+			opacity: 0.8;
+		}
+
+		@media (max-width: 800px) {
+			cursor: row-resize;
+			inline-size: auto;
+			block-size: 8px;
+
+			&::after {
+				inline-size: 32px;
+				block-size: 3px;
+			}
+		}
 	}
 
 	.tabs {
@@ -502,27 +521,6 @@ const shellCSS = `
 		inline-size: 100%;
 		block-size: 100%;
 		tab-size: var(--tab-size, 4);
-	}
-
-	@media (max-width: 800px) {
-		.playground {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-rows:
-				minmax(0, var(--browser-track))
-				8px
-				minmax(0, var(--editor-track));
-		}
-
-		.splitter {
-			cursor: row-resize;
-			inline-size: auto;
-			block-size: 8px;
-		}
-
-		.splitter::after {
-			inline-size: 32px;
-			block-size: 3px;
-		}
 	}
 `
 
