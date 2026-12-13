@@ -1,3 +1,5 @@
+$repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+
 $files = @(
     # "src/router.js",
     "src/runtime.js",
@@ -11,9 +13,10 @@ $totalGz  = 0
 $totalBr  = 0
 
 foreach ($file in $files) {
-    $rawSize = (Get-Item $file).Length
+    $fullPath = Join-Path $repoRoot $file
+    $rawSize = (Get-Item $fullPath).Length
 
-    $stats = npx esbuild $file --minify | node -e "
+    $stats = npx esbuild $fullPath --minify | node -e "
       const fs = require('fs');
       const zlib = require('zlib');
 

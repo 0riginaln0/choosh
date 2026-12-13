@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd -- "$script_dir/.." && pwd)"
+
 files=(
 #   "src/router.js"
   "src/runtime.js"
@@ -18,10 +21,11 @@ GREEN='\033[0;32m'
 NC='\033[0m'
 
 for file in "${files[@]}"; do
-  raw_size=$(wc -c < "$file" | tr -d ' ')
+  full_path="$repo_root/$file"
+  raw_size=$(wc -c < "$full_path" | tr -d ' ')
 
   read -r min_size gz_size br_size < <(
-    npx esbuild "$file" --minify | node -e '
+    npx esbuild "$full_path" --minify | node -e '
       const fs = require("fs");
       const zlib = require("zlib");
 
