@@ -15,13 +15,10 @@ The worst way to build web applications.
 
 ## Check it out
 
-Try the [online playground](https://reliable-concha-8b73bc.netlify.app/), or run it locally:
-
 ```sh
 cd choosh
 python3 server.py
 ```
-
 
 ## Vocabulary
 
