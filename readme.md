@@ -11,7 +11,7 @@ The worst way to build web applications.
 	- local when contextual
 - Composable runtime for SPAs, widgets, and Web Components.
 - Reactive UI with direct DOM updates powered by [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js).
-- 16.7 kB of raw JS.
+- 14.7 kB of raw JS.
 
 ## Check it out
 
