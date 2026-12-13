@@ -23,7 +23,7 @@ vim app.js
 
 ## Vocabulary
 
-**State** - Reactive store of data and derived values. Single source of truth.
+**State** - Reactive store of data and derived values.
 
 **Event** - `[type, payload]` tuple passed to *`dispatch(event)`*.
 
