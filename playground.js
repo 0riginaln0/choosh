@@ -132,14 +132,13 @@ const makeSplitter = (s, on) => {
 		'aria-valuemax': 80,
 		'aria-valuenow': () => Math.round(s.browserWidth),
 
-		...on('pointerdown', event => {
-			if (!event.isPrimary) return null
+		onpointerdown: event => {
+			if (!event.isPrimary) return
 
 			event.preventDefault()
 			isDragging = true
 			event.currentTarget.setPointerCapture(event.pointerId)
-			return null
-		}),
+		},
 
 		...on('pointermove', event => {
 			if (!isDragging) return null
@@ -160,15 +159,9 @@ const makeSplitter = (s, on) => {
 			return ['splitter/resize', (position / available) * 100]
 		}),
 
-		...on('pointerup', () => {
-			isDragging = false
-			return null
-		}),
+		onpointerup: () => isDragging = false,
 
-		...on('pointercancel', () => {
-			isDragging = false
-			return null
-		}),
+		onpointercancel: () => isDragging = false,
 	})
 }
 
