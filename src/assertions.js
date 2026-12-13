@@ -18,8 +18,9 @@ function predicateName(predicate) {
 }
 
 export function namedPredicate(predicate, name) {
-	predicate.assertionName = name
-	return predicate
+	const named = value => predicate(value)
+	named.assertionName = name
+	return named
 }
 
 function validatePredicates(name, predicates) {
@@ -157,10 +158,15 @@ export function not(predicate) {
 
 /* Basic type predicates */
 
+export const isUndefined = value => value === undefined
 export const isNull = value => value === null;
-export const isArray = value => Array.isArray(value)
-export const isString = value => typeof value === 'string'
+export const isBoolean = value => typeof value === 'boolean'
+export const isInteger = Number.isInteger
+export const isPositiveNumber = value => isNumber(value) && value > 0
+export const isNonNegativeNumber = value => isNumber(value) && value >= 0
 export const isNumber = value => typeof value === 'number' && Number.isFinite(value)
+export const isString = value => typeof value === 'string'
+export const isArray = value => Array.isArray(value)
 export const isFunction = value => typeof value === 'function'
 export function isInstanceOf(Constructor) {
 	if (typeof Constructor !== 'function') {
