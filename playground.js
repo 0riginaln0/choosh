@@ -456,8 +456,30 @@ const shellCSS = `
 	}
 
 	.splitter {
+		position: relative;
 		cursor: col-resize;
 		touch-action: none;
+		background: transparent;
+	}
+
+	.splitter::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+
+		width: 3px;
+		height: 32px;
+		border-radius: 4px;
+
+		background: currentColor;
+		opacity: 0.35;
+		transition: opacity 0.2s ease;
+	}
+
+	.splitter:hover::after {
+		opacity: 0.8;
 	}
 
 	.tabs {
@@ -494,6 +516,13 @@ const shellCSS = `
 
 		.splitter {
 			cursor: row-resize;
+			width: auto;
+			height: 8px;
+		}
+
+		.splitter::after {
+			width: 32px;
+			height: 3px;
 		}
 	}
 `
