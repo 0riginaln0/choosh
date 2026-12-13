@@ -160,9 +160,15 @@ const makeSplitter = (s, on) => {
 			return ['splitter/resize', (position / available) * 100]
 		}),
 
-		...on('pointerup', () => isDragging = false),
+		...on('pointerup', () => {
+			isDragging = false
+			return null
+		}),
 
-		...on('pointercancel', () => isDragging = false),
+		...on('pointercancel', () => {
+			isDragging = false
+			return null
+		}),
 	})
 }
 

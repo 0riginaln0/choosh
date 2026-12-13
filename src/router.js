@@ -1,6 +1,5 @@
-// /src/router.js
 export function routeTree(rawUrl, callback, fallback = () => null) {
-	const url = new URL(rawUrl, location.origin)
+	const url = new URL(rawUrl, 'https://router.invalid/')
 	let remaining = url.pathname.replace(/^\/+|\/+$/g, '')
 	const searchParams = url.searchParams
 
@@ -63,15 +62,34 @@ export function routeTree(rawUrl, callback, fallback = () => null) {
 }
 
 export function createRouter({ stateKey = 'url', prefix = 'route' } = {}) {
-	const initialPath = /\.html$/.test(location.pathname) ? '/' : location.pathname
-	const initialUrl = initialPath + location.search
-
+	const isSrcdoc = location.href === 'about:srcdoc' || location.href.startsWith('about:srcdoc#')
+	const readUrl = () => isSrcdoc
+		? location.hash.slice(1) || '/'
+		: location.pathname + location.search
+	const initialPath = /\.html$/.test(location.pathname) && !isSrcdoc
+		? '/'
+		: readUrl()
+	const writeUrl = (path, replace = false) => {
+		if (isSrcdoc) {
+			const hash = `#${path}`
+			if (replace) {
+				location.replace(hash)
+			} else {
+				location.hash = hash
+			}
+		} else {
+			if (replace) {
+				history.replaceState(null, '', path)
+			} else {
+				history.pushState(null, '', path)
+			}
+		}
+	}
 	const changedEvent = `${prefix}/changed`
 	const navigateEvent = `${prefix}/navigate`
 	const replaceEvent = `${prefix}/replace`
-
 	return {
-		initialUrl,
+		initialUrl: initialPath,
 
 		transitions: {
 			[changedEvent]: (s, url) => (s[stateKey] = url),
@@ -79,23 +97,47 @@ export function createRouter({ stateKey = 'url', prefix = 'route' } = {}) {
 
 		commands: {
 			[navigateEvent]: (path, dispatch) => {
-				if (path === location.pathname + location.search) return
-				history.pushState(null, '', path)
+				if (path === readUrl()) return
+
+				if (isSrcdoc) {
+					location.hash = `#${path}`
+					return
+				}
+
+				writeUrl(path)
 				dispatch([changedEvent, path])
 			},
+
 			[replaceEvent]: (path, dispatch) => {
-				if (path === location.pathname + location.search) return
-				history.replaceState(null, '', path)
+				if (path === readUrl()) return
+
+				if (isSrcdoc) {
+					location.replace(`#${path}`)
+					return
+				}
+
+				writeUrl(path, true)
 				dispatch([changedEvent, path])
 			},
 		},
 
-		subscriptions: (_s, dispatch) => ({
-			popstate: () => {
-				const listener = () => dispatch([changedEvent, location.pathname + location.search])
-				window.addEventListener('popstate', listener)
-				return () => window.removeEventListener('popstate', listener)
-			},
-		}),
+
+		subscriptions: (_s, dispatch) => {
+			const listener = () => dispatch([changedEvent, readUrl()])
+
+			return {
+				popstate: () => {
+					window.addEventListener('popstate', listener)
+					return () => window.removeEventListener('popstate', listener)
+				},
+
+				hashchange: () => {
+					if (!isSrcdoc) return
+
+					window.addEventListener('hashchange', listener)
+					return () => window.removeEventListener('hashchange', listener)
+				},
+			}
+		},
 	}
 }
