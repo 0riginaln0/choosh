@@ -5,7 +5,7 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$script_dir/.." && pwd)"
 
 files=(
-  "src/ensure.js"
+  "src/assertions.js"
   "src/router.js"
   "src/runtime.js"
   "vendor/van-x.js"

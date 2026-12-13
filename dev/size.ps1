@@ -1,7 +1,7 @@
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 
 $files = @(
-    "src/ensure.js",
+    "src/assertions.js",
     "src/router.js",
     "src/runtime.js",
     "vendor/van-x.js",
