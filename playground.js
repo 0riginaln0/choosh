@@ -127,7 +127,6 @@ const makeSplitter = (s, on) => {
 	return div({
 		class: 'splitter',
 		role: 'separator',
-		tabindex: 0,
 		'aria-label': 'Resize browser and editor',
 		'aria-valuemin': 20,
 		'aria-valuemax': 80,
@@ -404,124 +403,128 @@ createPlaygroundGreetingsApp(document.body)`
 const BASE_CSS = ''
 
 const shellCSS = `
-	* {
-		box-sizing: border-box;
-	}
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
 
-	html,
-	body {
-		margin: 0;
-	}
+html,
+body {
+	margin: 0;
+}
 
-	.playground {
-		display: grid;
-		grid-template-columns:
+.playground {
+	display: grid;
+	grid-template-columns:
+		minmax(0, var(--browser-track))
+		8px
+		minmax(0, var(--editor-track));
+	block-size: 100vh;
+	block-size: 100dvh;
+	padding: 8px;
+
+	@media (max-width: 800px) {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows:
 			minmax(0, var(--browser-track))
 			8px
 			minmax(0, var(--editor-track));
-		block-size: 100dvh;
-		padding: 8px;
+	}
+}
 
-		@media (max-width: 800px) {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-rows:
-				minmax(0, var(--browser-track))
-				8px
-				minmax(0, var(--editor-track));
-		}
+.pane {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+
+.pane-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 4px;
+}
+
+.editor-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tab-size-control {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.browser-frame {
+	flex: 1;
+	inline-size: 100%;
+	min-block-size: 0;
+}
+
+.splitter {
+	position: relative;
+	cursor: col-resize;
+	touch-action: none;
+	background: transparent;
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 50%;
+		translate: -50% -50%;
+		inline-size: 3px;
+		block-size: 32px;
+		border-radius: 4px;
+		background: currentColor;
+		opacity: 0.35;
+		transition: opacity 200ms ease;
 	}
 
-	.pane {
-		display: flex;
-		flex-direction: column;
-		min-inline-size: 0;
-		min-block-size: 0;
+	&:hover::after {
+		opacity: 0.8;
 	}
 
-	.pane-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		padding: 4px;
-	}
-
-	.editor-actions {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-
-	.tab-size-control {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-	}
-
-	.browser-frame {
-		flex: 1;
-		inline-size: 100%;
-		min-block-size: 0;
-	}
-
-	.splitter {
-		position: relative;
-		cursor: col-resize;
-		touch-action: none;
-		background: transparent;
+	@media (max-width: 800px) {
+		cursor: row-resize;
+		inline-size: auto;
+		block-size: 8px;
 
 		&::after {
-			content: "";
-			position: absolute;
-			inset-block-start: 50%;
-			inset-inline-start: 50%;
-			translate: -50% -50%;
-			inline-size: 3px;
-			block-size: 32px;
-			border-radius: 4px;
-			background: currentColor;
-			opacity: 0.35;
-			transition: opacity 200ms ease;
-		}
-
-		&:hover::after {
-			opacity: 0.8;
-		}
-
-		@media (max-width: 800px) {
-			cursor: row-resize;
-			inline-size: auto;
-			block-size: 8px;
-
-			&::after {
-				inline-size: 32px;
-				block-size: 3px;
-			}
+			inline-size: 32px;
+			block-size: 3px;
 		}
 	}
+}
 
-	.tabs {
-		display: flex;
-		gap: 4px;
-	}
+.tabs {
+	display: flex;
+	gap: 4px;
+}
 
-	.editor-body {
-		display: flex;
-		flex: 1;
-		min-block-size: 0;
-	}
+.editor-body {
+	display: flex;
+	flex: 1;
+	min-block-size: 0;
+}
 
-	.editor-surface {
-		flex: 1;
-		min-inline-size: 0;
-	}
+.editor-surface {
+	flex: 1;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
 
-	.code-editor {
-		display: block;
-		inline-size: 100%;
-		block-size: 100%;
-		tab-size: var(--tab-size, 4);
-	}
+.code-editor {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	tab-size: var(--tab-size, 4);
+}
 `
 
 createPlaygroundApp(document.body)
