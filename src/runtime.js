@@ -1,5 +1,5 @@
 import van from 'vanjs-core'
-import { ensure, isFunction, isNonEmptyArray, isNonEmptyString, isObject, isRecord, namedPredicate, setAssertionsEnabled } from './assertions.js'
+import { ensure, or, isNull, isFunction, isNonEmptyArray, isNonEmptyString, isObject, isRecord, namedPredicate, setAssertionsEnabled } from './assertions.js'
 
 setAssertionsEnabled(true)
 const isEvent = namedPredicate(
@@ -25,8 +25,6 @@ export function createRuntime({
 	for (const [type, handler] of Object.entries(commands)) {
 		ensure([type, isNonEmptyString], [handler, isFunction])
 	}
-
-
 
 	for (const type of Object.keys(transitions)) {
 		if (Object.hasOwn(commands, type)) {
@@ -117,12 +115,12 @@ export function createRuntime({
 		for (const [key, start] of Object.entries(next)) {
 			ensure(
 				[key, isNonEmptyString],
-				[start, isFunction]
+				[start, or(isFunction, isNull)]
 			)
 		}
 
 		for (const [key, stop] of activeSubscriptions) {
-			if (!next[key]) {
+			if (!Object.hasOwn(next, key) || next[key] === null) {
 				activeSubscriptions.delete(key)
 				stopSubscription(key, stop)
 			}

@@ -157,6 +157,7 @@ export function not(predicate) {
 
 /* Basic type predicates */
 
+export const isNull = value => value === null;
 export const isArray = value => Array.isArray(value)
 export const isString = value => typeof value === 'string'
 export const isNumber = value => typeof value === 'number' && Number.isFinite(value)
