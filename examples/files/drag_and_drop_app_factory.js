@@ -54,25 +54,26 @@ const View = (state, on) => {
 			align-items: center;
 		`,
 
-		...on('dragenter', preventDefaultAnd(() => {
+		ondragenter: e => {
+			e.preventDefault()
 			if (++dragDepth === 1) hover.val = true
-		})),
+		},
 
-		...on('dragover', e => e.preventDefault()),
+		ondragover: e => e.preventDefault(),
 
-		...on('dragleave', preventDefaultAnd(() => {
-			if (dragDepth > 0 && --dragDepth === 0)
-				hover.val = false
-		})),
+		ondragleave: e => {
+			e.preventDefault()
+			if (dragDepth > 0 && --dragDepth === 0) hover.val = false
+		},
 
-		...on('drop', preventDefaultAnd(e => {
+		...on('drop', e => {
+			e.preventDefault()
 			dragDepth = 0
 			hover.val = false
-
 			const files = [...(e.dataTransfer?.files ?? [])]
 			if (files.length)
 				return ['dnd/gotFiles', files]
-		})),
+		}),
 	},
 
 		button({ ...on('click', ['dnd/pick']) }, 'Upload Images'),
