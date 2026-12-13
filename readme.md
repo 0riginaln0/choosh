@@ -7,7 +7,7 @@
 The worst way to build web applications.
 
 - Pragmatic state ownership
-	- centralized when complex
+	- centralized when global
 	- local when contextual
 - Composable runtime for SPAs, widgets, and Web Components.
 - Reactive UI with direct DOM updates powered by [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js).
