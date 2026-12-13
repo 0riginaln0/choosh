@@ -4,14 +4,14 @@
 > 
 > [Hear the pronunciation 🔊](resources/choosh_pronunciation.wav)
 
-The worst way to build web applications.
+The most sane way to build frontend web applications.
 
-- Pragmatic state ownership
-	- centralized when global
-	- local when contextual
+- Pragmatic state ownership:
+	- centralized when global.
+	- local when contextual.
 - Composable runtime for SPAs, widgets, and Web Components.
 - Reactive UI with direct DOM updates powered by [VanJS](https://github.com/vanjs-org/van/blob/main/src/van.js) & [VanX](https://github.com/vanjs-org/van/blob/main/x/src/van-x.js).
-- 14.7 kB of raw JS.
+- Lightweight.
 
 ## Check it out
 
@@ -41,8 +41,10 @@ vim app.js
 
 ## TODO:
 
+- [x] Router example: [src/router.js](src/router.js)
+- [x] Runtime assertion/validation library: [src/ensure.js](src/ensure.js)
 - [ ] Testing story
-- [ ] Runtime inspection, beyond `console.log()`
+- [ ] Application inspection, beyond `console.log()`
 - [ ] Time-travel debugger
 - [ ] Formal verification
 

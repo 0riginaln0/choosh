@@ -1,4 +1,14 @@
 import van from 'vanjs-core'
+import { ensure, isFunction, isNonEmptyArray, isNonEmptyString, isObject, isRecord, namedPredicate, setAssertionsEnabled } from './ensure.js'
+
+setAssertionsEnabled(true)
+const isEvent = namedPredicate(
+	value =>
+		isNonEmptyArray(value) &&
+		value.length <= 2 &&
+		isNonEmptyString(value[0]),
+	"isEvent"
+)
 
 export function createRuntime({
 	state,
@@ -8,13 +18,43 @@ export function createRuntime({
 	lifecycleRoot,
 	debug = true,
 }) {
+	ensure([state, isObject], [transitions, isRecord], [commands, isRecord])
+	for (const [type, handler] of Object.entries(transitions)) {
+		ensure([type, isNonEmptyString], [handler, isFunction])
+	}
+	for (const [type, handler] of Object.entries(commands)) {
+		ensure([type, isNonEmptyString], [handler, isFunction])
+	}
+
+
+
+	for (const type of Object.keys(transitions)) {
+		if (Object.hasOwn(commands, type)) {
+			throw new TypeError(`[Runtime] Event "${type}" cannot be both in transition and a command`)
+		}
+	}
+	if (subscriptions !== null) {
+		if (typeof subscriptions !== 'function') {
+			throw new TypeError('[Runtime] subscriptions must be a function or null.')
+		}
+		if (!lifecycleRoot) {
+			throw new TypeError('[Runtime] lifecycleRoot is required when subscriptions are enabled')
+		}
+		if (!lifecycleRoot.isConnected) {
+			throw new Error('[Runtime] lifecycleRoot must be connected to the document.')
+		}
+	}
+
 	let disposed = false
 	const activeSubscriptions = new Map()
 
 	function dispatch(event) {
 		if (disposed) return
 
+		ensure([event, isEvent])
+
 		const [type, payload] = event
+
 
 		if (Object.hasOwn(transitions, type)) {
 			try {
@@ -35,14 +75,23 @@ export function createRuntime({
 		console.warn(`[Dispatch] Unknown event: ${type}`)
 	}
 
-	const on = (domEventName, handlerOrEvent) => ({
-		['on' + domEventName]: (domEvent) => {
-			const event = typeof handlerOrEvent === 'function'
-				? handlerOrEvent(domEvent)
-				: handlerOrEvent
-			if (event != null) dispatch(event)
-		},
-	})
+	const on = (domEventName, handlerOrEvent) => {
+
+		ensure([domEventName, isNonEmptyString])
+		if (typeof handlerOrEvent !== 'function') {
+			ensure([handlerOrEvent, isEvent])
+		}
+
+
+		return {
+			['on' + domEventName]: (domEvent) => {
+				const event = typeof handlerOrEvent === 'function'
+					? handlerOrEvent(domEvent)
+					: handlerOrEvent
+				if (event != null) dispatch(event)
+			},
+		}
+	}
 
 	function stopSubscription(key, stop) {
 		try {
@@ -63,6 +112,14 @@ export function createRuntime({
 		if (disposed) return
 
 		const next = subscriptions(state, dispatch) ?? {}
+
+		ensure([next, isRecord])
+		for (const [key, start] of Object.entries(next)) {
+			ensure(
+				[key, isNonEmptyString],
+				[start, isFunction]
+			)
+		}
 
 		for (const [key, stop] of activeSubscriptions) {
 			if (!next[key]) {
@@ -90,10 +147,6 @@ export function createRuntime({
 	let scope
 
 	if (subscriptions) {
-		if (!lifecycleRoot?.isConnected) {
-			throw new Error('[Runtime]: lifecycleRoot must be connected when creating a runtime with subscriptions.')
-		}
-
 		scope = document.createElement('span')
 		scope.hidden = true
 		lifecycleRoot.append(scope)

@@ -1,3 +1,5 @@
+// Inspired by https://github.com/jeremyevans/roda
+
 export function routeTree(rawUrl, callback, fallback = () => null) {
 	const url = new URL(rawUrl, location.origin)
 	let remaining = url.pathname.replace(/^\/+|\/+$/g, '')
