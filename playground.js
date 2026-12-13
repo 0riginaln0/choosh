@@ -115,7 +115,7 @@ const makeBrowserPane = s => section(
 		class: 'browser-frame',
 		title: 'Live browser preview',
 		srcdoc: () => s.preview,
-		sandbox: 'allow-scripts allow-same-origin',
+		sandbox: 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox',
 		referrerpolicy: 'no-referrer',
 	}),
 )
@@ -255,7 +255,12 @@ function makePreviewDocument(html, js, css) {
 	)
 
 	const safeCSS = css.replace(/<\/style/gi, '<\\/style')
-	const styleTag = `\n<style id="choosh-playground-css">\n${safeCSS}\n</style>\n`
+	const styleTag = `
+	<base target="_blank">
+	<style id="choosh-playground-css">
+		${safeCSS}
+	</style>
+	`
 
 	if (/<\/head\s*>/i.test(documentHTML)) {
 		documentHTML = documentHTML.replace(/<\/head\s*>/i, `${styleTag}</head>`)
