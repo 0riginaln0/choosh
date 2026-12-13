@@ -1,5 +1,6 @@
 /* Examples are ordered from simplest to most complex. */
 
+
 /* Introduces DOM creation */
 
 import { createHelloApp } from "./examples/html/hello_app_factory.js"
@@ -10,6 +11,7 @@ createHelloApp(document.body)
 
 // import { createShapesApp } from "./examples/html/shapes_app_factory.js"
 // createShapesApp(document.body)
+
 
 /* Introduces State, Events, Transitions and reactive DOM updates */
 
@@ -25,6 +27,7 @@ createHelloApp(document.body)
 // import { createPositionsApp } from "./examples/random/positions_app_factory.js"
 // createPositionsApp(document.body)
 
+
 /* Introcues derived values */
 
 // import { createTextFieldsApp } from "./examples/user_input/text_fields_app_factory.js"
@@ -36,6 +39,7 @@ createHelloApp(document.body)
 // import { createSyncApp } from "./examples/sync_app_factory.js"
 // createSyncApp(document.body)
 
+
 /* Introduces Commands */
 
 // import { createBookApp } from "./examples/http/book_app_factory.js"
@@ -43,6 +47,7 @@ createHelloApp(document.body)
 
 // import { createQuotesApp } from "./examples/http/quotes_app_factory.js"
 // createQuotesApp(document.body)
+
 
 /* Introduces Subscriptions */
 
@@ -55,7 +60,8 @@ createHelloApp(document.body)
 // import { createSubscriptionsApp } from "./examples/subscriptions_app_factory.js"
 // createSubscriptionsApp(document.body)
 
-/* Misc */
+
+/* Miscellaneous */
 
 // import { createFileUploadApp } from "./examples/files/upload_app_factory.js"
 // createFileUploadApp(document.body)
