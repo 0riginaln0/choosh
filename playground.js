@@ -330,12 +330,46 @@ const View = () =>
 		blockquote(
 			p(
 				strong("Pronunciation: "), code("/tʃuːʂ/"),
-			  	" (rhymes with ", em("whoosh"), ", from Russian ", em("чушь"), " - ", em("\\"nonsense\\""), ")."
+				" (rhymes with ", em("whoosh"), ", from Russian ", em("чушь"), " - ", em("\\"nonsense\\""), ")."
 			),
 			p(
 				a({ href: "resources/choosh_pronunciation.wav" }, "Hear the pronunciation 🔊"),
 			),
 		),
+		p(
+			"The worst way to build web applications.",
+		),
+		ul(
+			li(
+				"Pragmatic state ownership",
+				ul(
+					li(
+						"centralized when complex",
+					),
+					li(
+						"local when contextual",
+					),
+				),
+			),
+			li(
+				"Composable runtime for SPAs, widgets, and Web Components.",
+			),
+			li(
+				"Reactive UI with direct DOM updates powered by ",
+				a({ href: "https://github.com/vanjs-org/van/blob/main/src/van.js" },
+					"VanJS",
+				),
+				" & ",
+				a({ href: "https://github.com/vanjs-org/van/blob/main/x/src/van-x.js" },
+					"VanX",
+				),
+				".",
+			),
+			li(
+				"14.7 kB of raw JS.",
+			),
+		),
+
 		p(
 			"View the source code and documentation on ",
 			a({ href: "https://github.com/0riginaln0/choosh" }, "GitHub"),
