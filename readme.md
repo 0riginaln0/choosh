@@ -44,3 +44,10 @@ python3 server.py
 - [ ] Runtime inspection, beyond `console.log()`
 - [ ] Time-travel debugger
 - [ ] Formal verification
+
+## Credits
+
+[VanJS](https://vanjs.org/), 
+[Replicant](https://replicant.fun/), 
+[Elm](https://elm-lang.org/).
+
