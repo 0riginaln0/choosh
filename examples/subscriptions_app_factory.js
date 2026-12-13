@@ -27,7 +27,8 @@ const transitions = {
 
 const subscriptions = (s, dispatch) => ({
 	// Changing the interval changes the subscription key.
-	// Old interval is cleared, new interval is started.
+	// Subscription with an old interval is cleared.
+	// Subscription with a new interval is started.
 	[`clock:${s.interval}`]: s.clockOn
 		? () => {
 			const interval = vanX.raw(s).interval

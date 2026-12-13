@@ -4,7 +4,6 @@ const { svg, circle, rect, line, polyline, text } = van.tags(
 	'http://www.w3.org/2000/svg'
 )
 
-
 const View = () =>
 	svg({
 		viewBox: '0 0 400 400',

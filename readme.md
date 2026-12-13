@@ -18,6 +18,7 @@ The worst way to build web applications.
 ```sh
 cd choosh
 python3 server.py
+vim app.js
 ```
 
 ## Vocabulary

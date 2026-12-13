@@ -65,6 +65,7 @@ export function createBookApp(mount) {
 		commands,
 	})
 	van.add(mount, View(state))
+	// Dispatch the 'book/fetch' event right after the app creatrion
 	dispatch(['book/fetch'])
 	return { state, dispatch }
 }

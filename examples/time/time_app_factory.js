@@ -13,8 +13,11 @@ const transitions = {
 }
 
 const subscriptions = (_, dispatch) => ({
+	// Creates a life-long subscription 'clock'
 	'clock': () => {
+		// Sets it up
 		const id = setInterval(() => dispatch(['clock/tick']), 1000)
+		// Returns a cleanup callback
 		return () => clearInterval(id)
 	},
 })
@@ -36,8 +39,10 @@ export function createTimeApp(mount) {
 		state,
 		transitions,
 		subscriptions,
+		// Apps with subscriptions must pass a lifecycleRoot element.
 		lifecycleRoot: mount,
 	})
 	van.add(mount, view(state))
+	// The dispose is a callback that stops and cleans up active subscriptions
 	return { state, dispatch, dispose }
 }
