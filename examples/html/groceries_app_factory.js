@@ -7,14 +7,14 @@ const View = () =>
 		h1('My Grocery List'),
 		ul(
 			li('Black Beans'),
-		    li('Limes'),
-            li('Greek Yogurt'),
-            li('Cilantro'),
-            li('Honey'),
-            li('Sweet Potatoes'),
-            li('Cumin'),
-            li('Chili Powder'),
-            li('Quinoa'),
+			li('Limes'),
+			li('Greek Yogurt'),
+			li('Cilantro'),
+			li('Honey'),
+			li('Sweet Potatoes'),
+			li('Cumin'),
+			li('Chili Powder'),
+			li('Quinoa'),
 		)
 	)
 

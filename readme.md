@@ -15,14 +15,13 @@ The worst way to build web applications.
 
 ## Check it out
 
-Hosted on [Netlify](https://reliable-concha-8b73bc.netlify.app/).
-
-To run locally:
+Try the [online playground](reliable-concha-8b73bc.netlify.app/), or run it locally:
 
 ```sh
 cd choosh
 python3 server.py
 ```
+
 
 ## Vocabulary
 
