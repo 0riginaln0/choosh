@@ -408,7 +408,8 @@ const shellCSS = `
 		box-sizing: border-box;
 	}
 
-	html, body {
+	html,
+	body {
 		margin: 0;
 	}
 
@@ -418,15 +419,15 @@ const shellCSS = `
 			minmax(0, var(--browser-track))
 			8px
 			minmax(0, var(--editor-track));
+		block-size: 100dvh;
 		padding: 8px;
-		height: 100vh;
 	}
 
 	.pane {
 		display: flex;
 		flex-direction: column;
-		min-width: 0;
-		min-height: 0;
+		min-inline-size: 0;
+		min-block-size: 0;
 	}
 
 	.pane-header {
@@ -451,8 +452,8 @@ const shellCSS = `
 
 	.browser-frame {
 		flex: 1;
-		width: 100%;
-		min-height: 0;
+		inline-size: 100%;
+		min-block-size: 0;
 	}
 
 	.splitter {
@@ -465,17 +466,15 @@ const shellCSS = `
 	.splitter::after {
 		content: "";
 		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-
-		width: 3px;
-		height: 32px;
+		inset-block-start: 50%;
+		inset-inline-start: 50%;
+		translate: -50% -50%;
+		inline-size: 3px;
+		block-size: 32px;
 		border-radius: 4px;
-
 		background: currentColor;
 		opacity: 0.35;
-		transition: opacity 0.2s ease;
+		transition: opacity 200ms ease;
 	}
 
 	.splitter:hover::after {
@@ -490,18 +489,18 @@ const shellCSS = `
 	.editor-body {
 		display: flex;
 		flex: 1;
-		min-height: 0;
+		min-block-size: 0;
 	}
 
 	.editor-surface {
 		flex: 1;
-		min-width: 0;
+		min-inline-size: 0;
 	}
 
 	.code-editor {
 		display: block;
-		width: 100%;
-		height: 100%;
+		inline-size: 100%;
+		block-size: 100%;
 		tab-size: var(--tab-size, 4);
 	}
 
@@ -516,13 +515,13 @@ const shellCSS = `
 
 		.splitter {
 			cursor: row-resize;
-			width: auto;
-			height: 8px;
+			inline-size: auto;
+			block-size: 8px;
 		}
 
 		.splitter::after {
-			width: 32px;
-			height: 3px;
+			inline-size: 32px;
+			block-size: 3px;
 		}
 	}
 `
