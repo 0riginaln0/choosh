@@ -2,7 +2,7 @@ import van from 'vanjs-core'
 import * as vanX from 'vanjs-ext'
 import { createRuntime } from 'runtime'
 
-const { div, input } = van.tags
+const { form, div, input } = van.tags
 
 const init = () => {
 	const state = vanX.reactive({
@@ -20,10 +20,11 @@ const transitions = {
 	'form/passwordAgainChanged': (s, { value }) => s.passwordAgain = value,
 }
 
-const ViewInput = (type, placeholder, valueFn, eventName, on) =>
+const ViewInput = (type, placeholder, autocomplete, valueFn, eventName, on) =>
 	input({
 		type,
 		placeholder,
+		autocomplete,
 		value: valueFn,
 		...on('input', event => [eventName, { value: event.target.value }]),
 	})
@@ -34,12 +35,13 @@ const ViewValidation = (state) =>
 		: div({ style: `color: red` }, "Passwords do not match!")
 
 const View = (state, on) =>
-	div(
-		ViewInput('text', 'Name', () => state.name, 'form/nameChanged', on),
-		ViewInput('password', 'Password', () => state.password, 'form/passwordChanged', on),
-		ViewInput('password', 'Re-enter Password', () => state.passwordAgain, 'form/passwordAgainChanged', on),
+	form(
+		ViewInput('text', 'Name', 'username', () => state.name, 'form/nameChanged', on),
+		ViewInput('password', 'Password', 'new-password', () => state.password, 'form/passwordChanged', on),
+		ViewInput('password', 'Re-enter Password', 'new-password', () => state.passwordAgain, 'form/passwordAgainChanged', on),
 		ViewValidation(state)
 	)
+
 
 export function createFormsApp(mount) {
 	const state = init()

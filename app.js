@@ -48,11 +48,11 @@ createHelloApp(document.body)
 // import { createFileUploadApp } from "./examples/files/upload_app_factory.js"
 // createFileUploadApp(document.body)
 
-// import { createImagePreviewsApp } from "./examples/files/image_previews_app_factory.js"
-// createImagePreviewsApp(document.body)
-
 // import { createDragAndDropApp } from "./examples/files/drag_and_drop_app_factory.js"
 // createDragAndDropApp(document.body)
+
+// import { createImagePreviewsApp } from "./examples/files/image_previews_app_factory.js"
+// createImagePreviewsApp(document.body)
 
 // import { createAsyncApp } from "./examples/async_app_factory.js"
 // createAsyncApp(document.body)
