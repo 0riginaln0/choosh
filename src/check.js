@@ -159,6 +159,7 @@ export function not(predicate) {
 
 /* Basic type predicates */
 
+export const isElement = value => value instanceof Element
 export const isUndefined = value => value === undefined
 export const isNull = value => value === null;
 export const isBoolean = value => typeof value === 'boolean'

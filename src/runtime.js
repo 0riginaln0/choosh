@@ -1,5 +1,5 @@
 import van from 'vanjs-core'
-import { ensure, or, isNull, isFunction, isNonEmptyArray, isNonEmptyString, isObject, isRecord, namedPredicate, setChecks } from './check.js'
+import { ensure, or, isElement, isNull, isFunction, isNonEmptyArray, isNonEmptyString, isObject, isRecord, namedPredicate, setChecks, isBoolean } from './check.js'
 
 setChecks(true)
 const isEvent = namedPredicate(
@@ -15,10 +15,17 @@ export function createRuntime({
 	transitions = {},
 	commands = {},
 	subscriptions = null,
-	lifecycleRoot,
+	lifecycleRoot = null,
 	debug = true,
 }) {
-	ensure([state, isObject], [transitions, isRecord], [commands, isRecord])
+	ensure(
+		[state, isObject],
+		[transitions, isRecord],
+		[commands, isRecord],
+		[subscriptions, or(isFunction, isNull)],
+		[lifecycleRoot, or(isElement, isNull)],
+		[debug, isBoolean],
+	)
 	for (const [type, handler] of Object.entries(transitions)) {
 		ensure([type, isNonEmptyString], [handler, isFunction])
 	}
@@ -32,9 +39,6 @@ export function createRuntime({
 		}
 	}
 	if (subscriptions !== null) {
-		if (typeof subscriptions !== 'function') {
-			throw new TypeError('[Runtime] subscriptions must be a function or null.')
-		}
 		if (!lifecycleRoot) {
 			throw new TypeError('[Runtime] lifecycleRoot is required when subscriptions are enabled')
 		}
@@ -74,9 +78,7 @@ export function createRuntime({
 
 	const on = (domEventName, handlerOrEvent) => {
 		ensure([domEventName, isNonEmptyString])
-		if (typeof handlerOrEvent !== 'function') {
-			ensure([handlerOrEvent, isEvent])
-		}
+		if (typeof handlerOrEvent !== 'function') ensure([handlerOrEvent, isEvent])
 
 		return {
 			['on' + domEventName]: (domEvent) => {
@@ -92,7 +94,7 @@ export function createRuntime({
 		try {
 			stop?.()
 		} catch (error) {
-			console.error(`[Subscription] "${key} cleanup failed:`, error)
+			console.error(`[Subscription] "${key}" cleanup failed:`, error)
 		}
 	}
 
