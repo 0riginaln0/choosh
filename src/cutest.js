@@ -1,4 +1,4 @@
-// Port of [Cutest](https://github.com/djanowski/cutest)
+// Port of https://github.com/djanowski/cutest
 
 class AssertionFailed extends Error {
   constructor(message) {
