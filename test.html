@@ -1,29 +1,38 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-  <title>Tests</title>
-  <style>
-    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-    body { padding: 2rem; }
-  </style>
+	<title>Tests</title>
+	<style>
+		:root {
+			color-scheme: light dark;
+			font-family: system-ui, sans-serif;
+		}
+
+		body {
+			padding: 2rem;
+		}
+	</style>
 </head>
+
 <body>
-  <pre id="status">Running tests...</pre>
+	<pre id="status">Running tests...</pre>
 
-  <script>
-    window.addEventListener('error', (e) => {
-      const el = document.getElementById('status')
-      el.style.color = 'crimson'
-      el.textContent = `FAILED:\n\n${e.error?.stack || e.message}`
-    })
-  </script>
-  <script type="module">
-    import './src/check.test.js'
+	<script>
+		window.addEventListener('error', (e) => {
+			const el = document.getElementById('status')
+			el.style.color = 'crimson'
+			el.textContent = `FAILED:\n\n${e.error?.stack || e.message}`
+		})
+	</script>
+	<script type="module">
+		import './src/check.test.js'
 
-    const el = document.getElementById('status')
-    el.style.color = 'limegreen'
-    el.textContent = 'All tests passed!'
-  </script>
+		const el = document.getElementById('status')
+		el.style.color = 'limegreen'
+		el.textContent = 'All tests passed!'
+	</script>
 
 </body>
+
 </html>
