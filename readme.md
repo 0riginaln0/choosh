@@ -44,7 +44,7 @@ vim app.js
 - [x] Router example: [src/router.js](src/router.js)
 - [x] Runtime checks/validation library: [src/check.js](src/check.js)
 - [ ] Testing story:
-	- [x] Text runner: [src/cutest.js](src/cutest.js)
+	- [x] Test runner: [src/cutest.js](src/cutest.js)
 	- [ ] Make it work with async
 	- [ ] Come up with application test examples (expected state, expected html/css)
 	- [ ] Formal verification of some kind
