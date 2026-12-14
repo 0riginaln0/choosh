@@ -1,8 +1,8 @@
 // Inspired by https://github.com/taoensso/truss
 
-let assertionsEnabled = true
-export function setAssertionsEnabled(enabled) { assertionsEnabled = enabled }
+let checksEnabled = true
 
+export function setChecks(enabled) { checksEnabled = enabled }
 
 /* Internal helpers */
 
@@ -14,16 +14,16 @@ function getType(value) {
 }
 
 function predicateName(predicate) {
-	return predicate.assertionName || predicate.name || 'anonymous predicate'
+	return predicate.checkName || predicate.name || 'anonymous predicate'
 }
 
 export function namedPredicate(predicate, name) {
 	const named = value => predicate(value)
-	named.assertionName = name
+	named.checkName = name
 	return named
 }
 
-function validatePredicates(name, predicates) {
+function verifyPredicates(name, predicates) {
 	if (predicates.length === 0) {
 		throw new RangeError(`[${name}] Expected one or more predicate functions.`)
 	}
@@ -39,7 +39,7 @@ function toSet(values, name) {
 	throw new TypeError(`[${name}] Expected a Set or an Array.`)
 }
 
-function validateLength(n, name) {
+function verifyLength(n, name) {
 	if (!Number.isInteger(n) || n < 0) {
 		throw new RangeError(`[${name}] Expected a non-negative integer.`)
 	}
@@ -54,56 +54,56 @@ function getKeys(value) {
 }
 
 
-/* Assertion & Validation */
+/* Checks */
 
-export class AssertionError extends Error {
+export class CheckError extends Error {
 	constructor(value, predicate) {
 		const expected = predicateName(predicate)
 		super(
-			`[Assert] Expected value to satisfy ${expected}.\n` +
+			`[Check] Expected value to satisfy ${expected}.\n` +
 			`Received type: ${getType(value)}`
 		)
-		this.name = 'AssertionError'
+		this.name = 'CheckError'
 		this.actual = value
 		this.predicate = predicate
 	}
 }
 
-function checkAssertions(assertions) {
-	for (const assertion of assertions) {
-		if (!Array.isArray(assertion) || assertion.length < 2) {
-			throw new TypeError('[ensure] Expected each assertion to be [value, ...predicates].')
+function runChecks(checks) {
+	for (const check of checks) {
+		if (!Array.isArray(check) || check.length < 2) {
+			throw new TypeError('[ensure] Expected each check to be [value, ...predicates].')
 		}
-		const [value, ...predicates] = assertion
+		const [value, ...predicates] = check
 		for (const predicate of predicates) {
 			if (typeof predicate !== 'function') {
 				throw new TypeError('[ensure] Every predicate must be a function.')
 			}
 			if (!predicate(value)) {
-				throw new AssertionError(value, predicate)
+				throw new CheckError(value, predicate)
 			}
 		}
 	}
 	return true
 }
 
-export function ensure(...assertions) {
-	return assertionsEnabled ? checkAssertions(assertions) : true
+export function ensure(...checks) {
+	return checksEnabled ? runChecks(checks) : true
 }
 
-export function ensureAlways(...assertions) {
-	return checkAssertions(assertions)
+export function ensureAlways(...checks) {
+	return runChecks(checks)
 }
 
-export function validate(...assertions) {
+export function validate(...checks) {
 	const errors = []
 
-	for (const assertion of assertions) {
-		if (!Array.isArray(assertion) || assertion.length < 2) {
-			throw new TypeError('[validate] Expected each assertion to be [value, ...predicates].')
+	for (const check of checks) {
+		if (!Array.isArray(check) || check.length < 2) {
+			throw new TypeError('[validate] Expected each check to be [value, ...predicates].')
 		}
 
-		const [value, ...predicates] = assertion
+		const [value, ...predicates] = check
 
 		for (const predicate of predicates) {
 			if (typeof predicate !== 'function') {
@@ -132,7 +132,7 @@ export function validate(...assertions) {
 /* Composition */
 
 export function or(...predicates) {
-	validatePredicates('or', predicates)
+	verifyPredicates('or', predicates)
 	return namedPredicate(
 		value => predicates.some(predicate => predicate(value)),
 		`or(${predicates.map(predicateName).join(', ')})`
@@ -140,7 +140,7 @@ export function or(...predicates) {
 }
 
 export function and(...predicates) {
-	validatePredicates('and', predicates)
+	verifyPredicates('and', predicates)
 	return namedPredicate(
 		value => predicates.every(predicate => predicate(value)),
 		`and(${predicates.map(predicateName).join(', ')})`
@@ -148,7 +148,7 @@ export function and(...predicates) {
 }
 
 export function not(predicate) {
-	validatePredicates('not', [predicate])
+	verifyPredicates('not', [predicate])
 	return namedPredicate(
 		value => !predicate(value),
 		`not(${predicateName(predicate)})`
@@ -237,71 +237,40 @@ export function isSupersetOf(subset) {
 
 /* Object and Map key comparisons */
 
-export function hasExactlyKeys(keys) {
-	const expected = toSet(keys, 'hasExactlyKeys')
+function checkKeys(name, keys, setPredicate) {
+	const check = setPredicate(toSet(keys, name))
 	return namedPredicate(
 		value => {
 			const actual = getKeys(value)
-			return actual !== null &&
-				actual.size === expected.size &&
-				[...actual].every(key => expected.has(key))
+			return actual !== null && check(actual)
 		},
-		'hasExactlyKeys'
-	)
+		name)
 }
 
-export function hasOnlyKeys(keys) {
-	const allowed = toSet(keys, 'hasOnlyKeys')
-	return namedPredicate(
-		value => {
-			const actual = getKeys(value)
-			return actual !== null &&
-				[...actual].every(key => allowed.has(key))
-		},
-		'hasOnlyKeys'
-	)
-}
-
-export function hasAtLeastKeys(keys) {
-	const required = toSet(keys, 'hasAtLeastKeys')
-	return namedPredicate(
-		value => {
-			const actual = getKeys(value)
-			return actual !== null &&
-				[...required].every(key => actual.has(key))
-		},
-		'hasAtLeastKeys'
-	)
-}
-
+export const exactKeys = keys => checkKeys('exactKeys', keys, setEquals)
+export const onlyKeys = keys => checkKeys('onlyKeys', keys, isSubsetOf)
+export const hasKeys = keys => checkKeys('hasKeys', keys, isSupersetOf)
 
 /* Non-nullish values at keys */
 
-export function hasNonNullishValuesAtKeys(keys) {
-	const required = toSet(keys, 'hasNonNullishValuesAtKeys')
-	return namedPredicate(
-		value => {
-			if (value instanceof Map) {
-				return [...required].every(
-					key => value.has(key) && value.get(key) != null
-				)
-			}
-			if (value === null || typeof value !== 'object') {
-				return false
-			}
-			return [...required].every(
-				key => Object.hasOwn(value, key) && value[key] != null
-			)
-		},
-		'hasNonNullishValuesAtKeys'
-	)
+export function filledKeys(keys) {
+	const required = toSet(keys, 'filledKeys')
+	return namedPredicate(value => {
+		if (value instanceof Map) {
+			return [...required].every(k => value.get(k) != null)
+		}
+		if (isObject(value)) {
+			return [...required].every(k => value[k] != null)
+		}
+		return false
+	}, 'filledKeys')
 }
 
 
 /* Length predicates */
 
 export function hasLength(n) {
-	validateLength(n, 'hasLength')
+	verifyLength(n, 'hasLength')
 	return namedPredicate(
 		value => value != null &&
 			Number.isInteger(value.length) &&
@@ -311,7 +280,7 @@ export function hasLength(n) {
 }
 
 export function hasMinLength(n) {
-	validateLength(n, 'hasMinLength')
+	verifyLength(n, 'hasMinLength')
 	return namedPredicate(
 		value => value != null &&
 			Number.isInteger(value.length) &&
@@ -321,7 +290,7 @@ export function hasMinLength(n) {
 }
 
 export function hasMaxLength(n) {
-	validateLength(n, 'hasMaxLength')
+	verifyLength(n, 'hasMaxLength')
 	return namedPredicate(
 		value => value != null &&
 			Number.isInteger(value.length) &&
@@ -334,7 +303,7 @@ export function hasMaxLength(n) {
 /* Size predicates (Set / Map) */
 
 export function hasSize(n) {
-	validateLength(n, 'hasSize')
+	verifyLength(n, 'hasSize')
 	return namedPredicate(
 		value => value != null &&
 			Number.isInteger(value.size) &&
@@ -344,7 +313,7 @@ export function hasSize(n) {
 }
 
 export function hasMinSize(n) {
-	validateLength(n, 'hasMinSize')
+	verifyLength(n, 'hasMinSize')
 	return namedPredicate(
 		value => value != null &&
 			Number.isInteger(value.size) &&
@@ -354,7 +323,7 @@ export function hasMinSize(n) {
 }
 
 export function hasMaxSize(n) {
-	validateLength(n, 'hasMaxSize')
+	verifyLength(n, 'hasMaxSize')
 	return namedPredicate(
 		value => value != null &&
 			Number.isInteger(value.size) &&
@@ -372,211 +341,142 @@ export const isNonEmptyArray = and(isArray, hasAnyLength)
 export const isNonEmptyString = and(isString, hasAnyLength)
 
 
+FILE: check.test.js
 
+import { scope, assert, assertEqual, assertThrows } from './cutest.js'
+import {
+  setChecks, namedPredicate, CheckError,
+  ensure, ensureAlways, validate,
+  or, and, not,
+  isString, isNumber, isInteger, isPositiveNumber,
+  isNonEmptyString, isNonEmptyArray,
+  isObject, isRecord, isInstanceOf,
+  setEquals, isSubsetOf, isSupersetOf,
+  exactKeys, onlyKeys, hasKeys,
+  filledKeys,
+  hasLength, hasMinLength, hasMaxLength, hasSize,
+} from './check.js'
 
+scope('Core Runners', ({ setup, test }) => {
+  setup(() => ({
+    isAdult: namedPredicate(v => isNumber(v) && v >= 18, 'isAdult')
+  }))
 
+  test('ensure returns true when predicates pass', () => {
+    assertEqual(ensure(['hello', isString, hasMinLength(3)]), true)
+  })
 
+  test(
+    'ensure throws TrussError with details on first failure',
+    ({ isAdult }) => {
+      const err = assertThrows(() => ensure([17, isAdult]), CheckError)
+      assertEqual(err.actual, 17)
+      assertEqual(err.predicate, isAdult)
+      assert(err.message.includes('Expected value to satisfy isAdult'))
+      assert(err.message.includes('Received type: number'))
+    }
+  )
 
+  test('setChecks(false) turns ensure into a no-op, while ensureAlways still throws', () => {
+    setChecks(false)
+    try {
+      assertEqual(ensure([123, isString]), true)
+      assertThrows(() => ensureAlways([123, isString]), CheckError)
+    } finally {
+      setChecks(true)
+    }
+  })
 
-/* Usage
+  test('validate collects all errors without throwing', () => {
+    const report = validate(['ok', isString], [123, isString], [null, isNumber])
+    assertEqual(report.ok, false)
+    assertEqual(report.errors.length, 2)
+    assertEqual(report.errors[0].actual, 123)
+    assertEqual(report.errors[1].actual, null)
+  })
+})
 
+scope('Composition', ({ test }) => {
+  test('or, and, not compose predicates and generate readable names', () => {
+    const isId = or(isString, isNumber)
+    const isEmptyOrWhitespace = v => v.trim() === ''
+    const isNotBlank = and(isString, not(isEmptyOrWhitespace))
 
-class Money {
-	constructor(amount, currency) {
-		this.amount = amount
-		this.currency = currency
-	}
-}
+    assertEqual(isId.checkName, 'or(isString, isNumber)')
+    assert(isId('INV-1'))
+    assert(isId(42))
+    assert(!isId([]))
 
-const isPositiveNumber = namedPredicate(
-	value => isNumber(value) && value > 0,
-	'isPositiveNumber'
-)
-const isCurrency = isOneOf(['USD', 'EUR', 'GBP'])
-const isDate = isInstanceOf(Date)
+    assert(isNotBlank('hello'))
+    assert(!isNotBlank('   '))
+  })
+})
 
-const isMoney = namedPredicate(
-	and(
-		isInstanceOf(Money),
-		value => isPositiveNumber(value.amount),
-		value => isCurrency(value.currency)
-	),
-	'isMoney'
-)
+scope('Types & Instances', ({ test }) => {
+  test('isNumber rejects NaN and Infinity', () => {
+    assert(isNumber(42))
+    assert(!isNumber(NaN))
+    assert(!isNumber(Infinity))
+    assert(isInteger(42))
+    assert(!isInteger(42.5))
+    assert(isPositiveNumber(1))
+    assert(!isPositiveNumber(0))
+  })
 
-const invoice = {
-	id: 'INV-2024-001',
-	total: new Money(1250.5, 'EUR'),
-	tags: ['b2b', 'priority'],
-	owner: { name: 'Boryan', age: 43 },
-	issuedAt: new Date('2024-01-15'),
-	onApprove: () => { },
-	discount: null
-}
+  test('isRecord accepts plain objects, while isObject accepts class instances too', () => {
+    class Money { }
+    const instance = new Money()
+    const plain = { a: 1 }
 
-const report = validate(
-	[invoice.id, isString, hasMinLength(3)],
-	[invoice.total, isMoney],
-	[invoice.tags, isArray, isNonEmptyArray],
-	[invoice.owner, isRecord],
-	[invoice.total, isObject, not(isRecord)],
-	[invoice.issuedAt, isDate, not(isString)],
-	[invoice.onApprove, isFunction],
-	[invoice.discount, isNumber],
-	[invoice.missing, isString]
-)
+    assert(isObject(plain))
+    assert(isObject(instance))
+    assert(!isObject(null))
+    assert(!isObject([]))
 
-console.log(report.ok)
-// false
-console.log(report.errors)
-// [
-//   {
-//     actual: null, predicate: [Function: isNumber],
-//     message: '[Validate] Expected value to satisfy isNumber.'
-//   },
-//   {
-//     actual: undefined, predicate: [Function: isString],
-//     message: '[Validate] Expected value to satisfy isString.'
-//   }
-// ]
+    assert(isRecord(plain))
+    assert(isRecord(Object.create(null)))
+    assert(!isRecord(instance))
+    assert(isInstanceOf(Money)(instance))
+  })
+})
 
+scope('Collections & Keys', ({ setup, test }) => {
+  setup(() => ({
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer 6679` },
+    env: new Map([['API_URL', 'https://x'], ['DEBUG', '']]),
+    perms: new Set(['read', 'write', 'admin']),
+  }))
 
+  test('set operations: setEquals, isSubsetOf, isSupersetOf', ({ perms }) => {
+    assert(setEquals(['b', 'a'])(new Set(['a', 'b'])))
+    assert(isSupersetOf(['read', 'write'])(perms))
+    assert(isSubsetOf(perms)(new Set(['read'])))
+    assert(!isSubsetOf(['read'])(perms))
+  })
 
+  test('key checks work identically on Objects and Maps', ({ headers, env }) => {
+    assert(exactKeys(['Authorization', 'Content-Type'])(headers))
+    assert(onlyKeys(['Authorization', 'Content-Type', 'extra'])(headers))
+    assert(hasKeys(['Authorization'])(headers))
+    assert(exactKeys(['API_URL', 'DEBUG'])(env))
+  })
 
-const isId = or(isString, isNumber)
+  test('filledKeys rejects null, undefined, and missing keys', () => {
+    assert(filledKeys(['id'])({ id: 1, name: null }))
+    assert(!filledKeys(['name'])({ id: 1, name: null }))
+    assert(!filledKeys(['missing'])({ id: 1 }))
+    assert(!filledKeys(['k'])(new Map([['k', undefined]])))
+  })
 
-const isNotBlank = and(isString, not(value => value.trim() === ''))
+  test('length and size predicates', ({ perms }) => {
+    assert(hasLength(5)('hello'))
+    assert(hasMaxLength(3)('abc'))
+    assert(!hasMaxLength(3)('abcd'))
+    assert(isNonEmptyString('a'))
+    assert(!isNonEmptyArray([]))
+    assert(hasSize(3)(perms))
+  })
+})
 
-const isSlug = and(
-	isString,
-	hasAnyLength,
-	not(value => /\s/.test(value)),
-	value => value === value.toLowerCase()
-)
-
-const isPriority = or(
-	and(isNumber, value => value >= 8),
-	isOneOf(['high', 'urgent'])
-)
-
-console.log(predicateName(isPriority))
-// or(and(isNumber, anonymous predicate), isOneOf)
-
-const compositionReport = validate(
-	['INV-1', isId],         // v
-	[42, isId],              // v
-	[[], isId],              // x
-	['   ', isNotBlank],     // x
-	['', isNotBlank],        // x
-	['hello-world', isSlug], // v
-	['Hello World', isSlug], // x
-	[9, isPriority],         // v
-	['urgent', isPriority],  // v
-	[5, isPriority]          // x
-)
-
-console.log(compositionReport.errors)
-
-try {
-	ensure(
-		['abc', isNonEmptyString, hasAnyLength], // v
-		[[1, 2], isNonEmptyArray, hasAtLeastTwo] // v
-	)
-} catch (error) {
-	console.log("Ensure throws an error. Not at this case though...")
-}
-
-
-
-
-const tokens = new Set(['read', 'write'])
-const scores = new Map([['alice', 10], ['bob', 7]])
-
-const sizeReport = validate(
-	['hello', hasLength(5), hasMinLength(3), hasMaxLength(10)],  // v
-	['toolong', hasMaxLength(3)],                                // x
-	[[1, 2, 3], hasLength(3), hasMinLength(1), hasMaxLength(5)], // v
-	[[], hasMinLength(1)],                                       // x
-	[tokens, hasSize(2), hasMinSize(1), hasMaxSize(5)],          // v
-	[tokens, hasMinSize(3)],                                     // x
-	[scores, hasSize(2), hasMaxSize(2)],                         // v
-	[null, hasLength(0)],                                        // x
-	[{}, hasSize(0)]                                             // x
-)
-
-
-
-
-const requiredPermissions = new Set(['read', 'write'])
-const userPermissions = new Set(['read', 'write', 'admin'])
-
-const setReport = validate(
-	[new Set(['a', 'b']), setEquals(['b', 'a'])],           // v
-	[new Set(['a']), setEquals(['a', 'b'])],                // x
-	[['a', 'b'], setEquals(['a', 'b'])],                    // x
-	[userPermissions, isSupersetOf(requiredPermissions)],   // v
-	[new Set(['read']), isSupersetOf(requiredPermissions)], // x
-	[new Set(['read']), isSubsetOf(userPermissions)],       // v
-	[userPermissions, isSubsetOf(['read', 'write'])],       // x
-	[requiredPermissions, and(isSubsetOf(userPermissions), isSupersetOf(requiredPermissions))] // ✓
-)
-
-
-
-
-const headers = { 'content-type': 'application/json', authorization: 'Bearer' }
-const env = new Map([['API_URL', 'https://x'], ['DEBUG', '']])
-
-const keyReport = validate(
-	[headers, hasExactlyKeys(['content-type', 'authorization'])],     // v
-	[headers, hasExactlyKeys(['content-type'])],                      // x
-	[headers, hasOnlyKeys(['content-type', 'authorization', 'x'])],   // v
-	[{ a: 1, z: 2 }, hasOnlyKeys(['a', 'b'])],                        // x
-	[headers, hasAtLeastKeys(['authorization'])],                     // v
-	[{ a: 1 }, hasAtLeastKeys(['a', 'b'])],                           // x
-
-	[env, hasExactlyKeys(['API_URL', 'DEBUG'])],                      // v
-	[env, hasOnlyKeys(['API_URL'])],                                  // x
-
-	[{ id: 1, name: null }, hasNonNullishValuesAtKeys(['id'])],       // v
-	[{ id: 1, name: null }, hasNonNullishValuesAtKeys(['name'])],     // x
-	[{ id: 1 }, hasNonNullishValuesAtKeys(['name'])],                 // x
-	[env, hasNonNullishValuesAtKeys(['API_URL'])],                    // v
-	[env, hasNonNullishValuesAtKeys(['DEBUG'])],                      // v
-	[new Map([['X', null]]), hasNonNullishValuesAtKeys(['X'])]        // x
-)
-
-
-
-const isAdult = namedPredicate(v => isNumber(v) && v >= 18, 'isAdult')
-const age = 17
-
-// `ensure` throws on the first failing assertion
-try {
-	ensure([age, isAdult])
-} catch (error) {
-	console.log(error instanceof AssertionError)   // true
-	console.log(error.name)                        // 'AssertionError'
-	console.log(error.actual)                      // 17
-	console.log(predicateName(error.predicate))    // 'isAdult'
-	console.log(error.message)
-	// [Assert] Expected value to satisfy isAdult.
-	// Received type: number
-}
-
-// `assertionsEnabled` turns `ensure` into a no-op; `ensureAlways` ignores it
-assertionsEnabled = false
-ensure([age, isAdult])                             // silently skipped
-try { ensureAlways([age, isAdult]) } catch (e) { console.log(e.name) }  // 'AssertionError'
-assertionsEnabled = true
-
-// `validate` never throws for failed predicates — it collects every error
-const { ok, errors } = validate(
-	[1, isString],
-	[null, isAdult]
-)
-console.log(ok, errors.length) // false 2
-
-
-
-*/
+const FILE = import.meta.url.split('/').pop()
+console.log(`[cutest/${FILE}]: All tests passed!`)
