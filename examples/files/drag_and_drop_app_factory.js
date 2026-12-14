@@ -20,8 +20,7 @@ const commands = {
 		input.multiple = true
 
 		input.onchange = () => {
-			if (input.files?.length)
-				dispatch(['dnd/gotFiles', [...input.files]])
+			if (input.files?.length) dispatch(['dnd/gotFiles', [...input.files]])
 		}
 
 		input.click()
@@ -32,6 +31,8 @@ const formatModel = state =>
 	`{ files = [${state.files.map(f => `<${f.name}>`).join(',')}] }`
 
 const View = (state, on) => {
+	// The drag depth does not relate to application state.
+	// Therefore, keep it local.
 	let dragDepth = 0
 	const hover = van.state(false)
 
@@ -61,6 +62,7 @@ const View = (state, on) => {
 			if (dragDepth > 0 && --dragDepth === 0) hover.val = false
 		},
 
+		// use `on` helper only when you want the event tuple [type, payload] to be dispatched
 		...on('drop', event => {
 			event.preventDefault()
 			dragDepth = 0

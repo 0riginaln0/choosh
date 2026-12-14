@@ -28,7 +28,7 @@ createHelloApp(document.body)
 // createPositionsApp(document.body)
 
 
-/* Introcues derived values */
+/* Introduses derived values */
 
 // import { createTextFieldsApp } from "./examples/user_input/text_fields_app_factory.js"
 // createTextFieldsApp(document.body)

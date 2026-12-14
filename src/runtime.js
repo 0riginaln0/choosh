@@ -53,7 +53,6 @@ export function createRuntime({
 
 		const [type, payload] = event
 
-
 		if (Object.hasOwn(transitions, type)) {
 			try {
 				if (debug) console.log('[Transition]', type, payload ?? '')
@@ -74,12 +73,10 @@ export function createRuntime({
 	}
 
 	const on = (domEventName, handlerOrEvent) => {
-
 		ensure([domEventName, isNonEmptyString])
 		if (typeof handlerOrEvent !== 'function') {
 			ensure([handlerOrEvent, isEvent])
 		}
-
 
 		return {
 			['on' + domEventName]: (domEvent) => {

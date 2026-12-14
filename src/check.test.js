@@ -6,8 +6,8 @@ import {
   isString, isNumber, isInteger, isPositiveNumber,
   isNonEmptyString, isNonEmptyArray,
   isObject, isRecord, isInstanceOf,
-  setEquals, isSubsetOf, isSupersetOf,
-  exactKeys, onlyKeys, hasKeys,
+  isEqualSet, isSubsetOf, isSupersetOf,
+  exactKeys, allowedKeys, hasKeys,
   filledKeys,
   hasLength, hasMinLength, hasMaxLength, hasSize,
 } from './check.js'
@@ -103,7 +103,7 @@ scope('Collections & Keys', ({ setup, test }) => {
   }))
 
   test('set operations: setEquals, isSubsetOf, isSupersetOf', ({ perms }) => {
-    assert(setEquals(['b', 'a'])(new Set(['a', 'b'])))
+    assert(isEqualSet(['b', 'a'])(new Set(['a', 'b'])))
     assert(isSupersetOf(['read', 'write'])(perms))
     assert(isSubsetOf(perms)(new Set(['read'])))
     assert(!isSubsetOf(['read'])(perms))
@@ -111,7 +111,7 @@ scope('Collections & Keys', ({ setup, test }) => {
 
   test('key checks work identically on Objects and Maps', ({ headers, env }) => {
     assert(exactKeys(['Authorization', 'Content-Type'])(headers))
-    assert(onlyKeys(['Authorization', 'Content-Type', 'extra'])(headers))
+    assert(allowedKeys(['Authorization', 'Content-Type', 'extra'])(headers))
     assert(hasKeys(['Authorization'])(headers))
     assert(exactKeys(['API_URL', 'DEBUG'])(env))
   })

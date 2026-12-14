@@ -4,6 +4,7 @@ let checksEnabled = true
 
 export function setChecks(enabled) { checksEnabled = enabled }
 
+
 /* Internal helpers */
 
 function getType(value) {
@@ -162,21 +163,12 @@ export const isUndefined = value => value === undefined
 export const isNull = value => value === null;
 export const isBoolean = value => typeof value === 'boolean'
 export const isInteger = Number.isInteger
+export const isNumber = value => typeof value === 'number' && Number.isFinite(value)
 export const isPositiveNumber = value => isNumber(value) && value > 0
 export const isNonNegativeNumber = value => isNumber(value) && value >= 0
-export const isNumber = value => typeof value === 'number' && Number.isFinite(value)
 export const isString = value => typeof value === 'string'
 export const isArray = value => Array.isArray(value)
 export const isFunction = value => typeof value === 'function'
-export function isInstanceOf(Constructor) {
-	if (typeof Constructor !== 'function') {
-		throw new TypeError('[isInstanceOf] Expected a constructor.')
-	}
-	return namedPredicate(
-		value => value instanceof Constructor,
-		`isInstanceOf(${Constructor.name || 'anonymous'})`
-	)
-}
 export const isObject = value =>
 	value !== null &&
 	typeof value === 'object' &&
@@ -187,6 +179,15 @@ export const isRecord = value =>
 		Object.getPrototypeOf(value) === Object.prototype ||
 		Object.getPrototypeOf(value) === null
 	)
+export function isInstanceOf(Constructor) {
+	if (typeof Constructor !== 'function') {
+		throw new TypeError('[isInstanceOf] Expected a constructor.')
+	}
+	return namedPredicate(
+		value => value instanceof Constructor,
+		`isInstanceOf(${Constructor.name || 'anonymous'})`
+	)
+}
 
 
 /* Membership */
@@ -202,7 +203,7 @@ export function isOneOf(values) {
 
 /* Set comparisons */
 
-export function setEquals(expected) {
+export function isEqualSet(expected) {
 	const values = toSet(expected, 'setEquals')
 	return namedPredicate(
 		actual =>
@@ -247,9 +248,10 @@ function checkKeys(name, keys, setPredicate) {
 		name)
 }
 
-export const exactKeys = keys => checkKeys('exactKeys', keys, setEquals)
-export const onlyKeys = keys => checkKeys('onlyKeys', keys, isSubsetOf)
+export const exactKeys = keys => checkKeys('exactKeys', keys, isEqualSet)
+export const allowedKeys = keys => checkKeys('allowedKeys', keys, isSubsetOf)
 export const hasKeys = keys => checkKeys('hasKeys', keys, isSupersetOf)
+
 
 /* Non-nullish values at keys */
 
@@ -335,7 +337,6 @@ export function hasMaxSize(n) {
 
 /* Preconfigured predicates */
 
-export const hasAnyLength = hasMinLength(1)
-export const hasAtLeastTwo = hasMinLength(2)
-export const isNonEmptyArray = and(isArray, hasAnyLength)
-export const isNonEmptyString = and(isString, hasAnyLength)
+export const isNonEmpty = hasMinLength(1)
+export const isNonEmptyArray = and(isArray, isNonEmpty)
+export const isNonEmptyString = and(isString, isNonEmpty)
