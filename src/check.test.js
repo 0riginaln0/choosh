@@ -22,7 +22,7 @@ scope('Core Runners', ({ setup, test }) => {
 	})
 
 	test(
-		'ensure throws TrussError with details on first failure',
+		'ensure throws CheckError with details on first failure',
 		({ isAdult }) => {
 			const err = assertThrows(() => ensure([17, isAdult]), CheckError)
 			assertEqual(err.actual, 17)
