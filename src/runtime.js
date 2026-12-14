@@ -1,7 +1,7 @@
 import van from 'vanjs-core'
-import { ensure, or, isNull, isFunction, isNonEmptyArray, isNonEmptyString, isObject, isRecord, namedPredicate, setAssertionsEnabled } from './assertions.js'
+import { ensure, or, isNull, isFunction, isNonEmptyArray, isNonEmptyString, isObject, isRecord, namedPredicate, setChecks } from './check.js'
 
-setAssertionsEnabled(true)
+setChecks(true)
 const isEvent = namedPredicate(
 	value =>
 		isNonEmptyArray(value) &&
