@@ -28,7 +28,6 @@ scope('Core Runners', ({ setup, test }) => {
 			assertEqual(err.actual, 17)
 			assertEqual(err.predicate, isAdult)
 			assert(err.message.includes('Expected value to satisfy isAdult'))
-			assert(err.message.includes('Received type: number'))
 		}
 	)
 
@@ -102,7 +101,7 @@ scope('Collections & Keys', ({ setup, test }) => {
 		perms: new Set(['read', 'write', 'admin']),
 	}))
 
-	test('set operations: setEquals, isSubsetOf, isSupersetOf', ({ perms }) => {
+	test('set operations: isEqualSet, isSubsetOf, isSupersetOf', ({ perms }) => {
 		assert(isEqualSet(['b', 'a'])(new Set(['a', 'b'])))
 		assert(isSupersetOf(['read', 'write'])(perms))
 		assert(isSubsetOf(perms)(new Set(['read'])))
@@ -131,6 +130,20 @@ scope('Collections & Keys', ({ setup, test }) => {
 		assert(!isNonEmptyArray([]))
 		assert(hasSize(3)(perms))
 	})
+
+	test('filledKeys ignores inherited prototype properties', () => {
+		assert(!filledKeys(['toString', 'valueOf'])({}))
+		assert(filledKeys(['toString'])({ toString: () => 'custom' }))
+	})
+
+	test('exactKeys and allowedKeys ignore Symbol keys', () => {
+		const sym = Symbol('meta')
+		const obj = { a: 1, [sym]: true }
+
+		assert(exactKeys(['a'])(obj))
+		assert(allowedKeys(['a'])(obj))
+	})
+
 })
 
 const FILE = import.meta.url.split('/').pop()

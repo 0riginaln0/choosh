@@ -1,3 +1,4 @@
+
 // Inspired by https://github.com/taoensso/truss
 
 let checksEnabled = true
@@ -7,21 +8,18 @@ export function setChecks(enabled) { checksEnabled = enabled }
 
 /* Internal helpers */
 
-function getType(value) {
-	if (value === null) return 'null'
-	if (Array.isArray(value)) return 'Array'
-	if (typeof value === 'object') return value.constructor?.name || 'Object'
-	return typeof value
-}
-
 function predicateName(predicate) {
 	return predicate.checkName || predicate.name || 'anonymous predicate'
 }
 
+function attachName(predicate, name) {
+	predicate.checkName = name
+	return predicate
+}
+
 export function namedPredicate(predicate, name) {
-	const named = value => predicate(value)
-	named.checkName = name
-	return named
+	verifyPredicate('namedPredicate', predicate)
+	return attachName(value => predicate(value), name)
 }
 
 function verifyPredicates(name, predicates) {
@@ -33,10 +31,20 @@ function verifyPredicates(name, predicates) {
 	}
 }
 
-function toSet(values, name) {
-	if (values instanceof Set || Array.isArray(values)) {
-		return new Set(values)
+function verifyPredicate(name, predicate) {
+	if (typeof predicate !== 'function') {
+		throw new TypeError(`[${name}] Predicate must be a function.`)
 	}
+}
+
+function toSet(values, name) {
+	if (values instanceof Set || Array.isArray(values)) return new Set(values)
+	throw new TypeError(`[${name}] Expected a Set or an Array.`)
+}
+
+function toArray(values, name) {
+	if (Array.isArray(values)) return values.slice()
+	if (values instanceof Set) return [...values]
 	throw new TypeError(`[${name}] Expected a Set or an Array.`)
 }
 
@@ -46,12 +54,17 @@ function verifyLength(n, name) {
 	}
 }
 
-function getKeys(value) {
-	if (value instanceof Map) return new Set(value.keys())
-	if (value !== null && typeof value === 'object') {
-		return new Set(Reflect.ownKeys(value))
+function memoizeLength(name, factory) {
+	const cache = new Map()
+	return n => {
+		verifyLength(n, name)
+		let fn = cache.get(n)
+		if (fn === undefined) {
+			fn = attachName(factory(n), `${name}(${n})`)
+			cache.set(n, fn)
+		}
+		return fn
 	}
-	return null
 }
 
 
@@ -60,26 +73,31 @@ function getKeys(value) {
 export class CheckError extends Error {
 	constructor(value, predicate) {
 		const expected = predicateName(predicate)
-		super(
-			`[Check] Expected value to satisfy ${expected}.\n` +
-			`Received type: ${getType(value)}`
-		)
+		super(`[Check] Expected value to satisfy ${expected}.`)
 		this.name = 'CheckError'
 		this.actual = value
 		this.predicate = predicate
 	}
 }
 
+function validateTuple(check, caller) {
+	if (!Array.isArray(check) || check.length < 2) {
+		throw new TypeError(`[${caller}] Expected each check to be [value, ...predicates].`)
+	}
+	for (let i = 1; i < check.length; i++) {
+		if (typeof check[i] !== 'function') {
+			throw new TypeError(`[${caller}] Every predicate must be a function.`)
+		}
+	}
+}
+
 function runChecks(checks) {
 	for (const check of checks) {
-		if (!Array.isArray(check) || check.length < 2) {
-			throw new TypeError('[ensure] Expected each check to be [value, ...predicates].')
-		}
-		const [value, ...predicates] = check
-		for (const predicate of predicates) {
-			if (typeof predicate !== 'function') {
-				throw new TypeError('[ensure] Every predicate must be a function.')
-			}
+		validateTuple(check, 'ensure')
+		const value = check[0]
+
+		for (let i = 1; i < check.length; i++) {
+			const predicate = check[i]
 			if (!predicate(value)) {
 				throw new CheckError(value, predicate)
 			}
@@ -100,24 +118,16 @@ export function validate(...checks) {
 	const errors = []
 
 	for (const check of checks) {
-		if (!Array.isArray(check) || check.length < 2) {
-			throw new TypeError('[validate] Expected each check to be [value, ...predicates].')
-		}
+		validateTuple(check, 'validate')
+		const value = check[0]
 
-		const [value, ...predicates] = check
-
-		for (const predicate of predicates) {
-			if (typeof predicate !== 'function') {
-				throw new TypeError('[validate] Every predicate must be a function.')
-			}
-
+		for (let i = 1; i < check.length; i++) {
+			const predicate = check[i]
 			if (!predicate(value)) {
-				const expected = predicateName(predicate)
-
 				errors.push({
 					actual: value,
 					predicate,
-					message: `[Validate] Expected value to satisfy ${expected}.`
+					message: `[Validate] Expected value to satisfy ${predicateName(predicate)}.`
 				})
 			}
 		}
@@ -134,23 +144,35 @@ export function validate(...checks) {
 
 export function or(...predicates) {
 	verifyPredicates('or', predicates)
-	return namedPredicate(
-		value => predicates.some(predicate => predicate(value)),
-		`or(${predicates.map(predicateName).join(', ')})`
+	const fns = predicates.slice()
+	return attachName(
+		value => {
+			for (const fn of fns) {
+				if (fn(value)) return true
+			}
+			return false
+		},
+		`or(${fns.map(predicateName).join(', ')})`
 	)
 }
 
 export function and(...predicates) {
 	verifyPredicates('and', predicates)
-	return namedPredicate(
-		value => predicates.every(predicate => predicate(value)),
-		`and(${predicates.map(predicateName).join(', ')})`
+	const fns = predicates.slice()
+	return attachName(
+		value => {
+			for (const fn of fns) {
+				if (!fn(value)) return false
+			}
+			return true
+		},
+		`and(${fns.map(predicateName).join(', ')})`
 	)
 }
 
 export function not(predicate) {
-	verifyPredicates('not', [predicate])
-	return namedPredicate(
+	verifyPredicate('not', predicate)
+	return attachName(
 		value => !predicate(value),
 		`not(${predicateName(predicate)})`
 	)
@@ -159,32 +181,32 @@ export function not(predicate) {
 
 /* Basic type predicates */
 
-export const isElement = value => value instanceof Element
+export const isElement = value => typeof Element !== 'undefined' && value instanceof Element
 export const isUndefined = value => value === undefined
-export const isNull = value => value === null;
+export const isNull = value => value === null
 export const isBoolean = value => typeof value === 'boolean'
 export const isInteger = Number.isInteger
 export const isNumber = value => typeof value === 'number' && Number.isFinite(value)
 export const isPositiveNumber = value => isNumber(value) && value > 0
 export const isNonNegativeNumber = value => isNumber(value) && value >= 0
 export const isString = value => typeof value === 'string'
-export const isArray = value => Array.isArray(value)
+export const isArray = Array.isArray
 export const isFunction = value => typeof value === 'function'
 export const isObject = value =>
 	value !== null &&
 	typeof value === 'object' &&
 	!Array.isArray(value)
-export const isRecord = value =>
-	isObject(value) &&
-	(
-		Object.getPrototypeOf(value) === Object.prototype ||
-		Object.getPrototypeOf(value) === null
-	)
+export const isRecord = value => {
+	if (!isObject(value)) return false
+	const proto = Object.getPrototypeOf(value)
+	return proto === null || proto === Object.prototype
+}
+
 export function isInstanceOf(Constructor) {
 	if (typeof Constructor !== 'function') {
 		throw new TypeError('[isInstanceOf] Expected a constructor.')
 	}
-	return namedPredicate(
+	return attachName(
 		value => value instanceof Constructor,
 		`isInstanceOf(${Constructor.name || 'anonymous'})`
 	)
@@ -195,7 +217,7 @@ export function isInstanceOf(Constructor) {
 
 export function isOneOf(values) {
 	const allowed = toSet(values, 'isOneOf')
-	return namedPredicate(
+	return attachName(
 		value => allowed.has(value),
 		'isOneOf'
 	)
@@ -205,33 +227,43 @@ export function isOneOf(values) {
 /* Set comparisons */
 
 export function isEqualSet(expected) {
-	const values = toSet(expected, 'setEquals')
-	return namedPredicate(
-		actual =>
-			actual instanceof Set &&
-			actual.size === values.size &&
-			[...actual].every(value => values.has(value)),
-		'setEquals'
+	const values = toSet(expected, 'isEqualSet')
+	return attachName(
+		actual => {
+			if (!(actual instanceof Set) || actual.size !== values.size) return false
+			for (const item of actual) {
+				if (!values.has(item)) return false
+			}
+			return true
+		},
+		'isEqualSet'
 	)
 }
 
 export function isSubsetOf(superset) {
 	const values = toSet(superset, 'isSubsetOf')
-	return namedPredicate(
-		actual =>
-			actual instanceof Set &&
-			[...actual].every(value => values.has(value)),
+	return attachName(
+		actual => {
+			if (!(actual instanceof Set) || actual.size > values.size) return false
+			for (const item of actual) {
+				if (!values.has(item)) return false
+			}
+			return true
+		},
 		'isSubsetOf'
 	)
 }
 
 export function isSupersetOf(subset) {
-	const values = toSet(subset, 'isSupersetOf')
-
-	return namedPredicate(
-		actual =>
-			actual instanceof Set &&
-			[...values].every(value => actual.has(value)),
+	const required = toArray(subset, 'isSupersetOf')
+	return attachName(
+		actual => {
+			if (!(actual instanceof Set) || actual.size < required.length) return false
+			for (const key of required) {
+				if (!actual.has(key)) return false
+			}
+			return true
+		},
 		'isSupersetOf'
 	)
 }
@@ -239,31 +271,90 @@ export function isSupersetOf(subset) {
 
 /* Object and Map key comparisons */
 
-function checkKeys(name, keys, setPredicate) {
-	const check = setPredicate(toSet(keys, name))
-	return namedPredicate(
-		value => {
-			const actual = getKeys(value)
-			return actual !== null && check(actual)
-		},
-		name)
+export function exactKeys(keys) {
+	const allowed = toSet(keys, 'exactKeys')
+	return attachName(value => {
+		if (value instanceof Map) {
+			if (value.size !== allowed.size) return false
+			for (const k of value.keys()) {
+				if (!allowed.has(k)) return false
+			}
+			return true
+		}
+		if (isObject(value)) {
+			const actualKeys = Object.keys(value)
+			if (actualKeys.length !== allowed.size) return false
+			for (const key of actualKeys) {
+				if (!allowed.has(key)) return false
+			}
+			return true
+		}
+		return false
+	}, 'exactKeys')
 }
 
-export const exactKeys = keys => checkKeys('exactKeys', keys, isEqualSet)
-export const allowedKeys = keys => checkKeys('allowedKeys', keys, isSubsetOf)
-export const hasKeys = keys => checkKeys('hasKeys', keys, isSupersetOf)
+export function allowedKeys(keys) {
+	const allowed = toSet(keys, 'allowedKeys')
+	return attachName(value => {
+		if (value instanceof Map) {
+			if (value.size > allowed.size) return false
+			for (const k of value.keys()) {
+				if (!allowed.has(k)) return false
+			}
+			return true
+		}
+		if (isObject(value)) {
+			const actualKeys = Object.keys(value)
+			if (actualKeys.length > allowed.size) return false
+			for (const key of actualKeys) {
+				if (!allowed.has(key)) return false
+			}
+			return true
+		}
+		return false
+	}, 'allowedKeys')
+}
+
+export function hasKeys(keys) {
+	const required = toArray(keys, 'hasKeys')
+	return attachName(value => {
+		if (value instanceof Map) {
+			if (value.size < required.length) return false
+			for (const key of required) {
+				if (!value.has(key)) return false
+			}
+			return true
+		}
+		if (isObject(value)) {
+			for (const key of required) {
+				if (!Object.hasOwn(value, key)) return false
+			}
+			return true
+		}
+		return false
+	}, 'hasKeys')
+}
 
 
 /* Non-nullish values at keys */
 
 export function filledKeys(keys) {
-	const required = toSet(keys, 'filledKeys')
-	return namedPredicate(value => {
+	const required = toArray(keys, 'filledKeys')
+	return attachName(value => {
 		if (value instanceof Map) {
-			return [...required].every(k => value.get(k) != null)
+			if (value.size < required.length) return false
+			for (const key of required) {
+				if (value.get(key) == null) return false
+			}
+			return true
 		}
 		if (isObject(value)) {
-			return [...required].every(k => value[k] != null)
+			for (const key of required) {
+				if (!Object.hasOwn(value, key) || value[key] == null) {
+					return false
+				}
+			}
+			return true
 		}
 		return false
 	}, 'filledKeys')
@@ -272,68 +363,32 @@ export function filledKeys(keys) {
 
 /* Length predicates */
 
-export function hasLength(n) {
-	verifyLength(n, 'hasLength')
-	return namedPredicate(
-		value => value != null &&
-			Number.isInteger(value.length) &&
-			value.length === n,
-		`hasLength(${n})`
-	)
-}
+export const hasLength = memoizeLength('hasLength',
+	n => value => value != null && Number.isInteger(value.length) && value.length === n
+)
 
-export function hasMinLength(n) {
-	verifyLength(n, 'hasMinLength')
-	return namedPredicate(
-		value => value != null &&
-			Number.isInteger(value.length) &&
-			value.length >= n,
-		`hasMinLength(${n})`
-	)
-}
+export const hasMinLength = memoizeLength('hasMinLength',
+	n => value => value != null && Number.isInteger(value.length) && value.length >= n
+)
 
-export function hasMaxLength(n) {
-	verifyLength(n, 'hasMaxLength')
-	return namedPredicate(
-		value => value != null &&
-			Number.isInteger(value.length) &&
-			value.length <= n,
-		`hasMaxLength(${n})`
-	)
-}
+export const hasMaxLength = memoizeLength('hasMaxLength',
+	n => value => value != null && Number.isInteger(value.length) && value.length <= n
+)
 
 
 /* Size predicates (Set / Map) */
 
-export function hasSize(n) {
-	verifyLength(n, 'hasSize')
-	return namedPredicate(
-		value => value != null &&
-			Number.isInteger(value.size) &&
-			value.size === n,
-		`hasSize(${n})`
-	)
-}
+export const hasSize = memoizeLength('hasSize',
+	n => value => value != null && Number.isInteger(value.size) && value.size === n
+)
 
-export function hasMinSize(n) {
-	verifyLength(n, 'hasMinSize')
-	return namedPredicate(
-		value => value != null &&
-			Number.isInteger(value.size) &&
-			value.size >= n,
-		`hasMinSize(${n})`
-	)
-}
+export const hasMinSize = memoizeLength('hasMinSize',
+	n => value => value != null && Number.isInteger(value.size) && value.size >= n
+)
 
-export function hasMaxSize(n) {
-	verifyLength(n, 'hasMaxSize')
-	return namedPredicate(
-		value => value != null &&
-			Number.isInteger(value.size) &&
-			value.size <= n,
-		`hasMaxSize(${n})`
-	)
-}
+export const hasMaxSize = memoizeLength('hasMaxSize',
+	n => value => value != null && Number.isInteger(value.size) && value.size <= n
+)
 
 
 /* Preconfigured predicates */
