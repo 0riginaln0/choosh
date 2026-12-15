@@ -1,8 +1,6 @@
 # Choosh
 
 > **Pronunciation:** `/tʃuːʂ/` (rhymes with *whoosh*, from Russian *чушь* - *"nonsense"*).
-> 
-> [Hear the pronunciation 🔊](resources/choosh_pronunciation.wav)
 
 The most sane way to build frontend web applications.
 
