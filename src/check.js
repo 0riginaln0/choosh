@@ -1,4 +1,3 @@
-
 // Inspired by https://github.com/taoensso/truss
 
 let checksEnabled = true
