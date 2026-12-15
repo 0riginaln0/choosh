@@ -106,13 +106,8 @@ function runChecks(checks) {
 	return true
 }
 
-export function ensure(...checks) {
-	return checksEnabled ? runChecks(checks) : true
-}
-
-export function ensureAlways(...checks) {
-	return runChecks(checks)
-}
+export const ensure = (...checks) => !checksEnabled || runChecks(checks)
+export const ensureAlways = (...checks) => runChecks(checks)
 
 export function validate(...checks) {
 	const errors = []
@@ -146,12 +141,7 @@ export function or(...predicates) {
 	verifyPredicates('or', predicates)
 	const fns = predicates.slice()
 	return attachName(
-		value => {
-			for (const fn of fns) {
-				if (fn(value)) return true
-			}
-			return false
-		},
+		value => fns.some(fn => fn(value)),
 		`or(${fns.map(predicateName).join(', ')})`
 	)
 }
@@ -160,12 +150,7 @@ export function and(...predicates) {
 	verifyPredicates('and', predicates)
 	const fns = predicates.slice()
 	return attachName(
-		value => {
-			for (const fn of fns) {
-				if (!fn(value)) return false
-			}
-			return true
-		},
+		value => fns.every(fn => fn(value)),
 		`and(${fns.map(predicateName).join(', ')})`
 	)
 }
@@ -257,16 +242,11 @@ export function isSubsetOf(superset) {
 export function isSupersetOf(subset) {
 	const required = toArray(subset, 'isSupersetOf')
 	return attachName(
-		actual => {
-			if (!(actual instanceof Set) || actual.size < required.length) return false
-			for (const key of required) {
-				if (!actual.has(key)) return false
-			}
-			return true
-		},
+		actual => actual instanceof Set && actual.size >= required.length && required.every(key => actual.has(key)),
 		'isSupersetOf'
 	)
 }
+
 
 
 /* Object and Map key comparisons */
@@ -283,11 +263,7 @@ export function exactKeys(keys) {
 		}
 		if (isObject(value)) {
 			const actualKeys = Object.keys(value)
-			if (actualKeys.length !== allowed.size) return false
-			for (const key of actualKeys) {
-				if (!allowed.has(key)) return false
-			}
-			return true
+			return actualKeys.length === allowed.size && actualKeys.every(key => allowed.has(key))
 		}
 		return false
 	}, 'exactKeys')
@@ -305,11 +281,7 @@ export function allowedKeys(keys) {
 		}
 		if (isObject(value)) {
 			const actualKeys = Object.keys(value)
-			if (actualKeys.length > allowed.size) return false
-			for (const key of actualKeys) {
-				if (!allowed.has(key)) return false
-			}
-			return true
+			return actualKeys.length <= allowed.size && actualKeys.every(key => allowed.has(key))
 		}
 		return false
 	}, 'allowedKeys')
@@ -325,12 +297,7 @@ export function hasKeys(keys) {
 			}
 			return true
 		}
-		if (isObject(value)) {
-			for (const key of required) {
-				if (!Object.hasOwn(value, key)) return false
-			}
-			return true
-		}
+		if (isObject(value)) return required.every(key => Object.hasOwn(value, key))
 		return false
 	}, 'hasKeys')
 }
@@ -348,14 +315,7 @@ export function filledKeys(keys) {
 			}
 			return true
 		}
-		if (isObject(value)) {
-			for (const key of required) {
-				if (!Object.hasOwn(value, key) || value[key] == null) {
-					return false
-				}
-			}
-			return true
-		}
+		if (isObject(value)) return required.every(key => Object.hasOwn(value, key) && value[key] != null)
 		return false
 	}, 'filledKeys')
 }
