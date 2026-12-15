@@ -45,7 +45,6 @@ vim app.js
 	- [x] Test runner: [src/cutest.js](src/cutest.js)
 	- [ ] Make it work with async
 	- [ ] Come up with application test examples (expected state, expected html/css)
-	- [ ] Formal verification of some kind
 - [ ] DevTools:
 	- [ ] Application inspection, beyond `console.log()`
 	- [ ] Time-travel debugger
