@@ -43,7 +43,7 @@ vim app.js
 - [x] Runtime checks/validation library: [src/check.js](src/check.js)
 - [ ] Testing story:
 	- [x] Test runner: [src/cutest.js](src/cutest.js)
-	- [ ] Make it work with async
+	- [ ] Make the test runner work with async
 	- [ ] Come up with application test examples (expected state, expected html/css)
 - [ ] DevTools:
 	- [ ] Application inspection, beyond `console.log()`
